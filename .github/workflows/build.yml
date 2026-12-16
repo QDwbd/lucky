@@ -1,0 +1,89 @@
+name: Build Project
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0,8,16 * * *"
+# One build at a time; a running build is never cancelled.
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install -g pnpm@9
+      - run: pnpm install
+      # Update manifest first; only a stable update builds below.
+      - name: Monitor mihomo stable version
+        id: monitor
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $before = node -p "require('./manifest/version.json').latest.mihomo"
+          pnpm generate:manifest:latest-version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $after = node -p "require('./manifest/version.json').latest.mihomo"
+          "stable_changed=$(($before -ne $after).ToString().ToLower())" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "changed=$(([bool](git status --porcelain -- manifest/version.json)).ToString().ToLower())" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Commit manifest
+        if: steps.monitor.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest/version.json
+          git commit -m "chore: update mihomo versions [skip ci]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git pull --rebase
+          git push
+      - name: Check dependencies
+        if: steps.monitor.outputs.stable_changed == 'true'
+        run: pnpm check
+      - name: Build
+        if: steps.monitor.outputs.stable_changed == 'true'
+        shell: pwsh
+        run: pnpm run build
+      - name: Get version
+        if: steps.monitor.outputs.stable_changed == 'true'
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "VERSION=$version" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Delete previous release
+        if: steps.monitor.outputs.stable_changed == 'true'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "v$env:VERSION" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete "v$env:VERSION" --cleanup-tag --yes
+            exit $LASTEXITCODE
+          }
+      - name: Create release
+        if: steps.monitor.outputs.stable_changed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: true
+          tag_name: v${{ env.VERSION }}
+          name: Release v${{ env.VERSION }}
+          body: |
+            📦 This is a new release of lucky.
+            Version: v${{ env.VERSION }}
+          files: |
+            backend/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            backend/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
