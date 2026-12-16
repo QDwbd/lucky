@@ -1,0 +1,102 @@
+{
+  "package": {
+    "productName": "lucky",
+    "version": "10.23.0"
+  },
+  "build": {
+    "distDir": "../../dist",
+    "devPath": "http://localhost:3000/",
+    "beforeDevCommand": "pnpm run web:dev",
+    "beforeBuildCommand": "pnpm run web:build"
+  },
+  "tauri": {
+    "systemTray": {
+      "iconPath": "icons/win-tray-icon.png"
+    },
+    "bundle": {
+      "active": true,
+      "targets": ["nsis", "msi"],
+      "identifier": "moe.QDwbd.lucky",
+      "icon": [
+        "icons/icon.ico",
+        "icons/icon.png"
+      ],
+      "resources": ["resources"],
+      "externalBin": ["sidecar/mihomo", "sidecar/mihomo-alpha"],
+      "copyright": "© 2024 lucky All Rights Reserved",
+      "shortDescription": "lucky! (∠・ω< )⌒☆",
+      "longDescription": "lucky! (∠・ω< )⌒☆",
+      "windows": {
+        "digestAlgorithm": "sha256",
+        "webviewInstallMode": {
+          "silent": true,
+          "type": "embedBootstrapper"
+        },
+        "wix": {
+          "language": ["zh-CN", "en-US", "ru-RU"],
+          "template": "./templates/installer.wxs",
+          "license": "../../LICENSE",
+          "fragmentPaths": ["./templates/cleanup.wxs"]
+        },
+        "nsis": {
+          "displayLanguageSelector": true,
+          "installerIcon": "icons/icon.ico",
+          "languages": ["SimpChinese", "English", "Russian"],
+          "license": "../../LICENSE",
+          "installMode": "both",
+          "template": "./templates/installer.nsi"
+        }
+      }
+    },
+    "allowlist": {
+      "protocol": {
+        "asset": true,
+        "assetScope": [
+          "**/*.png",
+          "**/*.PNG",
+          "**/*.jpg",
+          "**/*.JPG",
+          "**/*.jpeg",
+          "**/*.JPEG",
+          "**/*.bmp",
+          "**/*.BMP",
+          "**/*.gif",
+          "**/*.GIF",
+          "**/*.webp",
+          "**/*.WEBP",
+          "**/*.avif",
+          "**/*.AVIF"
+        ]
+      },
+      "shell": {
+        "open": true
+      },
+      "window": {
+        "maximize": true,
+        "unmaximize": true,
+        "minimize": true,
+        "unminimize": true,
+        "show": true,
+        "close": true,
+        "setFocus": true,
+        "startDragging": true
+      },
+      "process": {
+        "relaunch": true
+      },
+      "dialog": {
+        "open": true,
+        "message": true
+      },
+      "notification": {
+        "all": true
+      },
+      "os": {
+        "all": true
+      }
+    },
+    "security": {
+      "csp": "default-src 'self' tauri: asset: http://asset.localhost https://asset.localhost; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data: blob: asset: http://asset.localhost https://asset.localhost 'self'; font-src 'self' data: http: https:; connect-src 'self' http: https: ws: wss: tauri: asset: http://asset.localhost https://asset.localhost; worker-src 'self' blob:; media-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; object-src 'none'"
+    }
+  }
+}

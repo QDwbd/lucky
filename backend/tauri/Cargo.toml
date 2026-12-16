@@ -1,0 +1,114 @@
+[package]
+name = "lucky"
+version = "10.23.0"
+description = "lucky"
+authors = { workspace = true }
+license = { workspace = true }
+repository = { workspace = true }
+default-run = "lucky"
+edition = { workspace = true }
+build = "build.rs"
+
+[build-dependencies]
+tauri-build = { version = "1", features = [] }
+serde = "1"
+simd-json = "0.13"
+
+[dependencies]
+anyhow = "1.0"
+open = "5.0.1"
+log = "0.4.20"
+dunce = "1.0.4"
+nanoid = "0.4.0"
+chrono = "0.4.31"
+sysinfo = "0.30"
+sysproxy = { path = "../sysproxy-rs", version = "0.3" }
+rquickjs = "0.5.0"
+serde_json = "1.0"
+serde_yaml = "0.9"
+auto-launch = "0.5"
+once_cell = "1.19.0"
+port_scanner = "0.1.5"
+delay_timer = "0.11.5"
+parking_lot = { version = "0.12.1" }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+reqwest = { version = "0.11", features = ["json", "rustls-tls"] }
+tauri = { version = "1.5.4", features = [
+  "os-all",
+  "global-shortcut-all",
+  "notification-all",
+  "process-all",
+  "shell-all",
+  "system-tray",
+  "window-all",
+] }
+window-shadows = { version = "0.2.2" }
+wry = { version = "0.24.6" }
+semver = "1.0"
+zip = "0.6.6"
+flate2 = "1.0"
+tempfile = "3.9.0"
+async-trait = "0.1.77"
+dyn-clone = "1.0.16"
+rs-snowflake = "0.6"
+rocksdb = "0.22"
+thiserror = { workspace = true }
+simd-json = "0.13.8"
+runas = "1.2.0"
+backon = "0.4.1"
+rust-i18n = "3"
+adler = "1.0.2"
+rfd = "0.10" # should bump to v0.14 when clarify why the rfd v0.10 from tauri breaks build
+indexmap = { version = "2.2.3", features = ["serde"] }
+tracing = { workspace = true }
+tracing-attributes = "0.1"
+tracing-subscriber = { version = "0.3", features = [
+  "env-filter",
+  "json",
+  "parking_lot",
+] }
+tracing-log = { version = "0.2" }
+tracing-appender = { version = "0.2", features = ["parking_lot"] }
+base64 = "0.22"
+single-instance = "0.3.3"
+tauri-plugin-deep-link = { path = "../tauri-plugin-deep-link", version = "0.1.2" }
+uuid = "1.7.0"
+image = "0.25.0"
+fast_image_resize = "3.0.4"
+display-info = "0.5.0" # should be removed after upgrading to tauri v2
+dashmap = "5.5.3"
+clap = { version = "4.5.4", features = ["derive"] } # add supports for commands
+percent-encoding = "2.3.1"
+fs_extra = "1.3.0"
+
+[target.'cfg(windows)'.dependencies]
+deelevate = "0.2.0"
+winreg = { version = "0.52", features = ["transactions"] }
+windows-sys = { version = "0.52", features = [
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+  "Win32_System_SystemInformation",
+  "Win32_UI_WindowsAndMessaging",
+] }
+webview2-com = "0.19"
+windows = "0.39"
+
+[target.'cfg(windows)'.dependencies.tauri]
+version = "1.5.4"
+features = [
+  "global-shortcut-all",
+  "icon-png",
+  "process-all",
+  "dialog-all",
+  "shell-all",
+  "system-tray",
+  "window-all",
+]
+
+[features]
+default = ["custom-protocol", "default-meta"]
+custom-protocol = ["tauri/custom-protocol"]
+verge-dev = []
+default-meta = []
+deadlock-detection = ["parking_lot/deadlock_detection"]
