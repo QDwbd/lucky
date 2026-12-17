@@ -17,6 +17,8 @@
   "Profiles": "Профили",
   "Profile URL": "URL профиля",
   "Import": "Импорт",
+  "Import via System Proxy": "Импорт через системный прокси",
+  "Import Subscription?": "Импортировать эту подписку?",
   "New": "Новый",
   "Create Profile": "Создать профиль",
   "Choose File": "Выбрать файл",

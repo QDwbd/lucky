@@ -255,28 +255,6 @@
         </InstallExecuteSequence>
         {{/if}}
 
-        <!-- Embedded webview bootstrapper mode -->
-        {{#if webview2_bootstrapper_path}}
-        <Binary Id="MicrosoftEdgeWebview2Setup.exe" SourceFile="{{webview2_bootstrapper_path}}"/>
-        <CustomAction Id='InvokeBootstrapper' BinaryKey='MicrosoftEdgeWebview2Setup.exe' Execute="deferred" ExeCommand='{{webview_installer_args}} /install' Return='check' />
-        <InstallExecuteSequence>
-            <Custom Action='InvokeBootstrapper' Before='InstallFinalize'>
-                <![CDATA[NOT(REMOVE OR WVRTINSTALLED)]]>
-            </Custom>
-        </InstallExecuteSequence>
-        {{/if}}
-
-        <!-- Embedded offline installer -->
-        {{#if webview2_installer_path}}
-        <Binary Id="MicrosoftEdgeWebView2RuntimeInstaller.exe" SourceFile="{{webview2_installer_path}}"/>
-        <CustomAction Id='InvokeStandalone' BinaryKey='MicrosoftEdgeWebView2RuntimeInstaller.exe' Execute="deferred" ExeCommand='{{webview_installer_args}} /install' Return='check' />
-        <InstallExecuteSequence>
-            <Custom Action='InvokeStandalone' Before='InstallFinalize'>
-                <![CDATA[NOT(REMOVE OR WVRTINSTALLED)]]>
-            </Custom>
-        </InstallExecuteSequence>
-        {{/if}}
-
         {{/if}}
 
         {{#if enable_elevated_update_task}}
@@ -307,5 +285,39 @@
         {{/if}}
 
         <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLDIR]" After="CostFinalize"/>
+
+        <!-- Full cleanup on a real uninstall only.
+             Declarative RemoveRegistryKey/RemoveFolder components cannot be
+             used for user data here: they also run when MajorUpgrade
+             (Schedule="afterInstallInitialize") removes the old product, which
+             would wipe settings/autostart/deep-link on every upgrade. These
+             deferred actions are conditioned on REMOVE="ALL" and
+             NOT UPGRADINGPRODUCTCODE, so upgrades keep everything.
+             They live in this template, not in cleanup.wxs: unreferenced
+             CustomAction/InstallExecuteSequence in a WiX fragment are not
+             linked into the MSI (tauri-apps/tauri#5970).
+             Return="ignore": cleanup must never fail the uninstall. -->
+        <Property Id="LUCKYAPPDIR" Secure="yes">
+            <RegistrySearch Id="LuckyAppDirReg" Root="HKCU" Key="Software\lucky" Name="AppDir" Type="raw" />
+        </Property>
+        <CustomAction Id="LuckyCleanupServices" Directory="TARGETDIR" Execute="deferred" Impersonate="no" Return="ignore"
+            ExeCommand='[SystemFolder]cmd.exe /c sc.exe stop clash-verge-service &amp; sc.exe stop lucky-service &amp; sc.exe delete clash-verge-service &amp; sc.exe delete lucky-service' />
+        <CustomAction Id="LuckyCleanupUserData" Directory="TARGETDIR" Execute="deferred" Impersonate="yes" Return="ignore"
+            ExeCommand='[SystemFolder]cmd.exe /c rmdir /s /q "%APPDATA%\moe.QDwbd.lucky" &amp; rmdir /s /q "%LOCALAPPDATA%\moe.QDwbd.lucky" &amp; rmdir /s /q "%USERPROFILE%\.config\lucky" &amp; del /q "%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\lucky.lnk" &amp; reg.exe delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v lucky /f &amp; reg.exe delete "HKCU\Software\Classes\lucky" /f &amp; reg.exe delete "HKCU\Software\lucky" /f &amp; reg.exe delete "HKCU\Software\QDwbd\lucky" /f &amp; reg.exe query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer | findstr.exe /c:"127.0.0.1:" &amp;&amp; reg.exe add "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable /t REG_DWORD /d 0 /f &amp;&amp; reg.exe delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer /f &amp;&amp; reg.exe delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyOverride /f' />
+        <CustomAction Id="LuckyCleanupCustomAppDir" Directory="TARGETDIR" Execute="deferred" Impersonate="yes" Return="ignore"
+            ExeCommand='[SystemFolder]cmd.exe /c if exist "[LUCKYAPPDIR]\verge.yaml" rmdir /s /q "[LUCKYAPPDIR]\profiles" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" rmdir /s /q "[LUCKYAPPDIR]\logs" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" rmdir /s /q "[LUCKYAPPDIR]\service" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" rmdir /s /q "[LUCKYAPPDIR]\storage" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\config.yaml" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\profiles.yaml" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\lucky.yaml" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\lucky-check.yaml" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\clash.pid" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\Country.mmdb" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\geoip.dat" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\geosite.dat" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\wintun.dll" &amp; if exist "[LUCKYAPPDIR]\verge.yaml" del /q "[LUCKYAPPDIR]\verge.yaml" &amp; rmdir "[LUCKYAPPDIR]"' />
+        <CustomAction Id="LuckyCleanupInstallDir" Directory="TARGETDIR" Execute="deferred" Impersonate="no" Return="ignore"
+            ExeCommand='[SystemFolder]cmd.exe /c rmdir /s /q "[INSTALLDIR]" &amp; reg.exe delete "HKLM\Software\QDwbd\lucky" /f' />
+        <InstallExecuteSequence>
+            <!-- 1950-1970: after StopServices (1900), before RemoveFiles (3500),
+                 so the service/core are stopped before their files are deleted.
+                 6500: after RemoveFiles, before InstallFinalize (6600), to
+                 remove install-dir residual (e.g. portable .config). -->
+            <Custom Action="LuckyCleanupServices" Sequence="1950"><![CDATA[REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
+            <Custom Action="LuckyCleanupUserData" Sequence="1960"><![CDATA[REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
+            <Custom Action="LuckyCleanupCustomAppDir" Sequence="1970"><![CDATA[REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
+            <Custom Action="LuckyCleanupInstallDir" Sequence="6500"><![CDATA[REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE]]></Custom>
+        </InstallExecuteSequence>
+
     </Product>
 </Wix>

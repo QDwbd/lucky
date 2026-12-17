@@ -174,6 +174,7 @@ fn main() -> std::io::Result<()> {
             // utils
             cmds::collect_logs,
             cmds::pick_background_image,
+            cmds::pick_profile_file,
             // verge
             cmds::get_verge_config,
             cmds::patch_verge_config,

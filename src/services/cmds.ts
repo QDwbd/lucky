@@ -59,10 +59,10 @@ export async function saveProfileFile(index: string, fileData: string) {
   return invoke<void>("save_profile_file", { index, fileData });
 }
 
-export async function importProfile(url: string) {
+export async function importProfile(url: string, withProxy: boolean = true) {
   return invoke<void>("import_profile", {
     url,
-    option: { with_proxy: true },
+    option: { with_proxy: withProxy },
   });
 }
 
@@ -253,6 +253,10 @@ export async function updateProxyProvider(name: string) {
 
 export async function pickBackgroundImage() {
   return invoke<string | null>("pick_background_image");
+}
+
+export async function pickProfileFile() {
+  return invoke<[string, string] | null>("pick_profile_file");
 }
 
 export async function setCustomAppDir(path: string) {

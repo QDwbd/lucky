@@ -28,10 +28,6 @@
       "longDescription": "lucky! (∠・ω< )⌒☆",
       "windows": {
         "digestAlgorithm": "sha256",
-        "webviewInstallMode": {
-          "silent": true,
-          "type": "embedBootstrapper"
-        },
         "wix": {
           "language": ["zh-CN", "en-US", "ru-RU"],
           "template": "./templates/installer.wxs",

@@ -92,6 +92,7 @@ impl IClashTemp {
         ClashInfo {
             port: Self::guard_mixed_port(config),
             server: Self::guard_client_ctrl(config),
+            bind: Self::guard_server_ctrl(config),
             secret: config.get("secret").and_then(|value| match value {
                 Value::String(val_str) => Some(val_str.clone()),
                 Value::Bool(val_bool) => Some(val_bool.to_string()),
@@ -188,8 +189,11 @@ impl IClashTemp {
 pub struct ClashInfo {
     /// clash core port
     pub port: u16,
-    /// same as `external-controller`
+    /// client address of `external-controller` (unspecified bind shown as 127.0.0.1)
     pub server: String,
+    /// original `external-controller` bind, e.g. `0.0.0.0:8080`;
+    /// saving `server` back would silently drop the LAN bind
+    pub bind: String,
     /// clash secret
     pub secret: Option<String>,
 }
@@ -204,55 +208,62 @@ fn test_clash_info() {
         IClashTemp(IClashTemp::guard(map)).get_client_info()
     }
 
-    fn get_result<S: Into<String>>(port: u16, server: S) -> ClashInfo {
+    fn get_result<S: Into<String>>(port: u16, server: S, bind: S) -> ClashInfo {
         ClashInfo {
             port,
             server: server.into(),
+            bind: bind.into(),
             secret: None,
         }
     }
 
     assert_eq!(
         IClashTemp(IClashTemp::guard(Mapping::new())).get_client_info(),
-        get_result(7890, "127.0.0.1:9090")
+        get_result(7890, "127.0.0.1:9090", "127.0.0.1:9090")
     );
 
-    assert_eq!(get_case("", ""), get_result(7890, "127.0.0.1:9090"));
+    assert_eq!(
+        get_case("", ""),
+        get_result(7890, "127.0.0.1:9090", "127.0.0.1:9090")
+    );
 
-    assert_eq!(get_case(65537, ""), get_result(7890, "127.0.0.1:9090"));
+    assert_eq!(
+        get_case(65537, ""),
+        get_result(7890, "127.0.0.1:9090", "127.0.0.1:9090")
+    );
 
     assert_eq!(
         get_case(8888, "127.0.0.1:8888"),
-        get_result(8888, "127.0.0.1:8888")
+        get_result(8888, "127.0.0.1:8888", "127.0.0.1:8888")
     );
 
     assert_eq!(
         get_case(8888, "   :98888 "),
-        get_result(8888, "127.0.0.1:9090")
+        get_result(8888, "127.0.0.1:9090", "127.0.0.1:9090")
     );
 
     assert_eq!(
         get_case(8888, "0.0.0.0:8080  "),
-        get_result(8888, "127.0.0.1:8080")
+        get_result(8888, "127.0.0.1:8080", "0.0.0.0:8080")
     );
 
     assert_eq!(
         get_case(8888, "0.0.0.0:8080"),
-        get_result(8888, "127.0.0.1:8080")
+        get_result(8888, "127.0.0.1:8080", "0.0.0.0:8080")
     );
 
     assert_eq!(
         get_case(8888, "[::]:8080"),
-        get_result(8888, "127.0.0.1:8080")
+        get_result(8888, "127.0.0.1:8080", "[::]:8080")
     );
 
     assert_eq!(
         get_case(8888, "192.168.1.1:8080"),
-        get_result(8888, "192.168.1.1:8080")
+        get_result(8888, "192.168.1.1:8080", "192.168.1.1:8080")
     );
 
     assert_eq!(
         get_case(8888, "192.168.1.1:80800"),
-        get_result(8888, "127.0.0.1:9090")
+        get_result(8888, "127.0.0.1:9090", "127.0.0.1:9090")
     );
 }

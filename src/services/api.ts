@@ -66,12 +66,6 @@ export const getRules = async () => {
   return response?.rules as IRuleItem[];
 };
 
-/// Update the Proxy Choose
-export const updateProxy = async (group: string, proxy: string) => {
-  const instance = await getAxios();
-  return instance.put(`/proxies/${encodeURIComponent(group)}`, { name: proxy });
-};
-
 // get proxy providers
 export const getProviders = async () => {
   const instance = await getAxios();

@@ -22,6 +22,10 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
   const { clashInfo, patchInfo } = useClashInfo();
   const { verge, patchVerge } = useVerge();
   const [controller, setController] = useState(clashInfo?.server || "");
+  // snapshot at open: displayed server vs original bind (may be 0.0.0.0:port)
+  const [opened, setOpened] = useState<{ server: string; bind: string } | null>(
+    null,
+  );
   const [secret, setSecret] = useState(clashInfo?.secret || "");
   const [portStrategy, setPortStrategy] = useState(
     verge?.clash_strategy?.external_controller_port_strategy ||
@@ -32,6 +36,10 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
     open: () => {
       setOpen(true);
       setController(clashInfo?.server || "");
+      setOpened({
+        server: clashInfo?.server || "",
+        bind: clashInfo?.bind || "",
+      });
       setSecret(clashInfo?.secret || "");
       setPortStrategy(
         verge?.clash_strategy?.external_controller_port_strategy ||
@@ -54,7 +62,20 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
       await patchVerge({
         clash_strategy: { external_controller_port_strategy: portStrategy },
       });
-      await patchInfo({ "external-controller": controller.trim(), secret });
+      // the dialog shows 127.0.0.1 for a 0.0.0.0/[::] bind; saving that
+      // back would drop the LAN bind, so restore the original bind host
+      const trimmed = controller.trim();
+      let externalController = trimmed;
+      if (opened?.bind && trimmed === opened.server) {
+        externalController = opened.bind;
+      } else if (opened?.bind) {
+        const portOnly = trimmed.match(/^127\.0\.0\.1:(\d+)$/);
+        const bindHost = opened.bind.slice(0, opened.bind.lastIndexOf(":"));
+        if (portOnly && (bindHost === "0.0.0.0" || bindHost === "[::]")) {
+          externalController = `${bindHost}:${portOnly[1]}`;
+        }
+      }
+      await patchInfo({ "external-controller": externalController, secret });
       useNotification({
         title: t("Success"),
         body: t("Change Clash Config successfully!"),

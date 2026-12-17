@@ -5,10 +5,22 @@ use crate::{
 };
 use anyhow::{anyhow, Result};
 use once_cell::sync::OnceCell;
+use parking_lot::Mutex;
 use std::path::PathBuf;
 
 pub const RUNTIME_CONFIG: &str = "lucky.yaml";
 pub const CHECK_CONFIG: &str = "lucky-check.yaml";
+
+/// generate()/generate_file() 共用一把进程内锁串行执行，
+/// 免得并发 enhance 互相覆盖 runtime draft、并发写运行配置文件互相踩。
+/// 不能用 patch_lock：patch_clash/patch_verge/change_core 持有 patch_lock 时会调
+/// generate()，同一把锁会自锁死。这把锁是叶子锁，generate 内部不再取 patch_lock，
+/// 也没有 generate() 嵌套调 generate_file() 的路径（调用方都是先后顺序调用），
+/// 所以不会重入死锁。
+fn generate_lock() -> &'static Mutex<()> {
+    static LOCK: OnceCell<Mutex<()>> = OnceCell::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
 
 pub struct Config {
     clash_config: Draft<IClashTemp>,
@@ -47,7 +59,16 @@ impl Config {
 
     /// 初始化配置
     pub fn init_config() -> Result<()> {
-        crate::log_err!(Self::generate());
+        if let Err(err) = Self::generate() {
+            // 当前 profile 损坏：弹错误框说明，不写运行配置文件，
+            // 旧的 lucky.yaml 原样保留，内核也不会以空配置启动
+            // （runtime draft 里没有配置，run_core 的 generate_file 会报错）
+            log::error!(target: "app", "failed to generate config at startup: {err:#}");
+            crate::utils::dialog::error_dialog(format!(
+                "当前 profile 读取失败，已保留旧的运行配置，未以空配置启动。\n请修复或重新选择 profile 后重启。\n\n{err:#}"
+            ));
+            return Err(err);
+        }
         if let Err(err) = Self::generate_file(ConfigType::Run) {
             log::error!(target: "app", "{err}");
 
@@ -66,6 +87,8 @@ impl Config {
 
     /// 将配置丢到对应的文件中
     pub fn generate_file(typ: ConfigType) -> Result<PathBuf> {
+        let _guard = generate_lock().lock();
+
         let path = match typ {
             ConfigType::Run => dirs::app_home_dir()?.join(RUNTIME_CONFIG),
             // 放应用目录里，别放系统临时目录（别人能读/能预埋链接）
@@ -84,8 +107,11 @@ impl Config {
     }
 
     /// 生成配置存好
+    /// 当前 profile 损坏时报错，runtime draft 保持原样不被空配置覆盖
     pub fn generate() -> Result<()> {
-        let (config, exists_keys, logs) = enhance::enhance();
+        let _guard = generate_lock().lock();
+
+        let (config, exists_keys, logs) = enhance::enhance()?;
 
         *Config::runtime().draft() = IRuntime {
             config: Some(config),

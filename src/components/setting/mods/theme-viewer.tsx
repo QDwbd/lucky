@@ -33,7 +33,7 @@ export const ThemeViewer = forwardRef<DialogRef>((props, ref) => {
   useImperativeHandle(ref, () => ({
     open: () => {
       setOpen(true);
-      setTheme({ ...theme_setting } || {});
+      setTheme({ ...theme_setting });
     },
   }));
 
@@ -63,7 +63,7 @@ export const ThemeViewer = forwardRef<DialogRef>((props, ref) => {
               acc[cur] = duration;
             }
           } else {
-            acc[cur] = theme[cur];
+            (acc as Record<string, unknown>)[cur] = theme[cur];
           }
           return acc;
         },

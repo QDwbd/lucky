@@ -20,6 +20,8 @@
   "Profiles": "Profiles",
   "Profile URL": "Profile URL",
   "Import": "Import",
+  "Import via System Proxy": "Import via System Proxy",
+  "Import Subscription?": "Import this subscription?",
   "New": "New",
   "Create Profile": "Create Profile",
   "Choose File": "Choose File",

@@ -1,4 +1,5 @@
 import logoUrl from "@/assets/image/logo.png";
+import { BaseDialog } from "@/components/base";
 import { LayoutControl } from "@/components/layout/layout-control";
 import { LayoutTraffic } from "@/components/layout/layout-traffic";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -6,7 +7,7 @@ import { useCustomTheme } from "@/components/layout/use-custom-theme";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import { getAxios } from "@/services/api";
-import { Paper, ThemeProvider, useTheme } from "@mui/material";
+import { Paper, ThemeProvider, Typography, useTheme } from "@mui/material";
 import { emit, listen } from "@tauri-apps/api/event";
 import { appWindow } from "@tauri-apps/api/window";
 import dayjs from "dayjs";
@@ -15,7 +16,7 @@ import "dayjs/locale/zh-cn";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { AnimatePresence } from "framer-motion";
 import i18next from "i18next";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SWRConfig, mutate } from "swr";
 import { LayoutItem } from "@/components/layout/layout-item";
@@ -47,6 +48,12 @@ export default function App() {
 
   const navigate = useNavigate();
   const navRef = useRef<HTMLElement>(null);
+  // deep-link subscription waiting for the user to confirm the import
+  const [pendingSubscribe, setPendingSubscribe] = useState<{
+    url: string | null;
+    name?: string;
+    desc?: string;
+  } | null>(null);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -117,16 +124,15 @@ export default function App() {
         if (url.pathname.startsWith("//")) url.pathname = url.pathname.slice(1);
         switch (url.pathname) {
           case "/subscribe-remote-profile":
-            navigate("/profiles", {
-              state: {
-                subscribe: {
-                  // searchParams values are already decoded
-                  url: url.searchParams.get("url"),
-                  name: url.searchParams.get("name") ?? undefined,
-                  desc: url.searchParams.get("desc") ?? undefined,
-                },
-              },
+            // a lucky:// link can come from any app or web page:
+            // show the full subscription URL and only continue on confirm
+            setPendingSubscribe({
+              // searchParams values are already decoded
+              url: url.searchParams.get("url"),
+              name: url.searchParams.get("name") ?? undefined,
+              desc: url.searchParams.get("desc") ?? undefined,
             });
+            break;
         }
       }),
     ];
@@ -267,6 +273,30 @@ export default function App() {
             <Modals />
           </main>
         </Paper>
+
+        <BaseDialog
+          open={!!pendingSubscribe}
+          title={t("Import Subscription?")}
+          contentSx={{ minWidth: 360, maxWidth: 480 }}
+          okBtn={t("Import")}
+          cancelBtn={t("Cancel")}
+          onClose={() => setPendingSubscribe(null)}
+          onCancel={() => setPendingSubscribe(null)}
+          onOk={() => {
+            const subscribe = pendingSubscribe;
+            setPendingSubscribe(null);
+            if (subscribe) {
+              navigate("/profiles", { state: { subscribe } });
+            }
+          }}
+        >
+          {pendingSubscribe?.name && (
+            <Typography sx={{ mb: 1 }}>{pendingSubscribe.name}</Typography>
+          )}
+          <Typography sx={{ wordBreak: "break-all" }}>
+            {pendingSubscribe?.url}
+          </Typography>
+        </BaseDialog>
       </ThemeProvider>
     </SWRConfig>
   );

@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io::Cursor, path::Path, sync::OnceLock};
+use std::{io::Cursor, path::Path, sync::OnceLock};
 
 use super::CoreManager;
 use crate::config::lucky::ClashCore;
@@ -11,58 +11,49 @@ use tempfile::{tempdir, TempDir};
 use tokio::{join, sync::RwLock, task::spawn_blocking};
 use zip::ZipArchive;
 
+/// 内核更新只从官方 MetaCubeX/mihomo 取：正式版 latest release、alpha Prerelease-Alpha，
+/// 不经第三方 manifest/镜像（没有哈希可验，版本号和包名都由这里校验后自己拼）
 pub struct Updater {
-    manifest_version: ManifestVersion,
-    mirror: String,
+    latest: ManifestVersionLatest,
 }
 
 impl Default for Updater {
     fn default() -> Self {
         Self {
-            manifest_version: ManifestVersion::default(),
-            // 直接走 GitHub 官方源，不经第三方镜像（manifest 没有哈希可验）
-            mirror: "https://github.com".to_string(),
+            latest: ManifestVersionLatest::default(),
         }
     }
 }
 
-#[derive(Deserialize, Serialize, Clone, Debug)]
-pub struct ManifestVersion {
-    manifest_version: u64,
-    latest: ManifestVersionLatest,
-    arch_template: ArchTemplate,
-    updated_at: String,
-}
-
-#[derive(Deserialize, Serialize, Clone, Debug)]
+/// 返回前端的字段名保持 mihomo / mihomo_alpha 不变
+#[derive(Deserialize, Serialize, Default, Clone, Debug)]
 pub struct ManifestVersionLatest {
     mihomo: String,
     mihomo_alpha: String,
 }
 
-#[derive(Deserialize, Serialize, Default, Clone, Debug)]
-pub struct ArchTemplate {
-    mihomo: HashMap<String, String>,
-    mihomo_alpha: HashMap<String, String>,
-}
-
-impl Default for ManifestVersion {
-    fn default() -> Self {
-        Self {
-            manifest_version: 0,
-            latest: ManifestVersionLatest::default(),
-            arch_template: ArchTemplate::default(),
-            updated_at: "".to_string(),
-        }
+/// 正式版版本号格式：^v\d+\.\d+\.\d+$
+fn valid_stable_version(version: &str) -> bool {
+    let rest = match version.strip_prefix('v') {
+        Some(rest) => rest,
+        None => return false,
+    };
+    let mut parts = rest.split('.');
+    match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some(a), Some(b), Some(c), None) => [a, b, c]
+            .iter()
+            .all(|part| !part.is_empty() && part.chars().all(|ch| ch.is_ascii_digit())),
+        _ => false,
     }
 }
 
-impl Default for ManifestVersionLatest {
-    fn default() -> Self {
-        Self {
-            mihomo: "".to_string(),
-            mihomo_alpha: "".to_string(),
+/// alpha 版本号格式：^alpha-[0-9a-fA-F]+$（长度也限住，别拿超长字符串拼路径）
+fn valid_alpha_version(version: &str) -> bool {
+    match version.strip_prefix("alpha-") {
+        Some(hash) => {
+            !hash.is_empty() && hash.len() <= 40 && hash.chars().all(|ch| ch.is_ascii_hexdigit())
         }
+        None => false,
     }
 }
 
@@ -90,30 +81,56 @@ impl Updater {
     }
 
     pub fn get_latest_versions(&self) -> ManifestVersionLatest {
-        self.manifest_version.latest.clone()
+        self.latest.clone()
     }
 
     pub async fn fetch_latest(&mut self) -> Result<()> {
-        let latest = get_latest_version_manifest(self.mirror.as_str());
-        let mihomo_alpha_version = self.get_mihomo_alpha_version();
-        let (latest, mihomo_alpha_version) = join!(latest, mihomo_alpha_version);
-        log::debug!("latest version: {:?}", latest);
-        log::debug!("mihomo alpha version: {:?}", mihomo_alpha_version);
+        let (mihomo, mihomo_alpha) =
+            join!(Self::get_mihomo_version(), Self::get_mihomo_alpha_version());
+        log::debug!("mihomo version: {:?}", mihomo);
+        log::debug!("mihomo alpha version: {:?}", mihomo_alpha);
         // 两个都成功才写，免得 alpha 失败时 stable 已更新、状态不一致
-        let mut latest = latest?;
-        latest.latest.mihomo_alpha = mihomo_alpha_version?;
-        self.manifest_version = latest;
+        self.latest = ManifestVersionLatest {
+            mihomo: mihomo?,
+            mihomo_alpha: mihomo_alpha?,
+        };
         Ok(())
     }
 
-    async fn get_mihomo_alpha_version(&self) -> Result<String> {
+    /// 正式版：官方 latest release 跳转后的 tag 就是版本号
+    async fn get_mihomo_version() -> Result<String> {
         let client = crate::utils::candy::get_reqwest_client()?;
-        let url = format!(
-            "{}/{}",
-            self.mirror.as_str(),
-            "MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt"
-        );
-        let res = client.get(url).send().await?;
+        let res = client
+            .get("https://github.com/MetaCubeX/mihomo/releases/latest")
+            .send()
+            .await?;
+        let status_code = res.status();
+        if !status_code.is_success() {
+            anyhow::bail!(
+                "failed to get mihomo version: response status is {}, expected 200",
+                status_code
+            );
+        }
+        // 跳转后地址形如 .../releases/tag/v1.19.35，最后一段就是 tag
+        let tag = res
+            .url()
+            .path()
+            .rsplit('/')
+            .next()
+            .unwrap_or_default()
+            .to_string();
+        if !valid_stable_version(&tag) {
+            anyhow::bail!("unexpected mihomo version: {tag}");
+        }
+        Ok(tag)
+    }
+
+    async fn get_mihomo_alpha_version() -> Result<String> {
+        let client = crate::utils::candy::get_reqwest_client()?;
+        let res = client
+            .get("https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt")
+            .send()
+            .await?;
         let status_code = res.status();
         if !status_code.is_success() {
             anyhow::bail!(
@@ -121,7 +138,11 @@ impl Updater {
                 status_code
             );
         }
-        Ok(res.text().await?.trim().to_string())
+        let version = res.text().await?.trim().to_string();
+        if !valid_alpha_version(&version) {
+            anyhow::bail!("unexpected mihomo alpha version: {version}");
+        }
+        Ok(version)
     }
 
     pub async fn update_core(&self, core_type: &ClashCore) -> Result<()> {
@@ -153,10 +174,31 @@ impl Updater {
         let core_dir = core_dir.parent().ok_or(anyhow!("failed to get core dir"))?;
         let target_core = core_dir.join(target_core);
         debug!("copying core to {:?}", target_core);
+        // 覆盖前先把旧内核备份到临时目录：拷贝中途失败会把目标文件写坏，
+        // 有备份才能真正回滚旧内核。备份失败就不动旧内核，直接报错
+        let backup_core = tmp_dir.path().join("old-core.exe");
+        let backup = if target_core.exists() {
+            match std::fs::copy(&target_core, &backup_core) {
+                Ok(_) => Some(backup_core),
+                Err(err) => {
+                    if current_core == *core_type {
+                        let _ = CoreManager::global().run_core().await;
+                    }
+                    return Err(anyhow!("failed to backup old core: {err}"));
+                }
+            }
+        } else {
+            None
+        };
         let tmp_core_path = tmp_dir.path().join(core_type.clone().to_string());
-        let copy_res = copy_core_file(tmp_core_path, target_core).await;
+        let copy_res = copy_core_file(tmp_core_path, target_core.clone()).await;
         if let Err(err) = copy_res {
-            // 拷贝失败也要把刚才停掉的内核拉回来
+            // 拷贝失败先恢复旧内核，再把刚才停掉的内核拉回来
+            if let Some(backup) = backup {
+                if let Err(restore_err) = copy_core_file(backup, target_core).await {
+                    warn!("failed to restore old core: {restore_err}");
+                }
+            }
             if current_core == *core_type {
                 let _ = CoreManager::global().run_core().await;
             }
@@ -173,49 +215,27 @@ impl Updater {
     async fn download_core(&self, core_type: &ClashCore, tmp_dir: &TempDir) -> Result<String> {
         let arch = get_arch()?;
         debug!("download core: {} in arch {}", core_type, arch);
-        let version_manifest = &self.manifest_version;
-        let (artifact, core_type_meta) = match core_type {
-            ClashCore::Mihomo => (
-                version_manifest
-                    .arch_template
-                    .mihomo
-                    .get(arch)
-                    .ok_or(anyhow!("invalid arch"))?
-                    .clone()
-                    .replace("{}", &version_manifest.latest.mihomo),
-                CoreTypeMeta::Mihomo(version_manifest.latest.mihomo.clone()),
-            ),
-            ClashCore::MihomoAlpha => (
-                version_manifest
-                    .arch_template
-                    .mihomo_alpha
-                    .get(arch)
-                    .ok_or(anyhow!("invalid arch"))?
-                    .clone()
-                    .replace("{}", &version_manifest.latest.mihomo_alpha),
-                CoreTypeMeta::MihomoAlpha,
-            ),
+        // 版本号先校验格式再拼包名/地址；没先 fetch_latest 时版本号为空，在这里明确报错
+        let (version, tag) = match core_type {
+            ClashCore::Mihomo => {
+                let version = &self.latest.mihomo;
+                if !valid_stable_version(version) {
+                    anyhow::bail!("fetch latest versions first");
+                }
+                (version.clone(), version.clone())
+            }
+            ClashCore::MihomoAlpha => {
+                let version = &self.latest.mihomo_alpha;
+                if !valid_alpha_version(version) {
+                    anyhow::bail!("fetch latest versions first");
+                }
+                (version.clone(), "Prerelease-Alpha".to_string())
+            }
         };
-        // manifest 给的名字/版本只许是普通文件名，别带路径
-        let valid_name = |name: &str| {
-            !name.is_empty()
-                && name
-                    .chars()
-                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
-        };
-        if !valid_name(&artifact)
-            || !(artifact.ends_with(".zip") || artifact.ends_with(".gz"))
-            || (matches!(core_type, ClashCore::Mihomo)
-                && !valid_name(&version_manifest.latest.mihomo))
-        {
-            anyhow::bail!("invalid artifact name from manifest: {artifact}");
-        }
+        // 只支持 Windows x86_64（get_arch 已校验），包名与 manifest/version.json 现用模板一致
+        let artifact = format!("mihomo-windows-amd64-compatible-{version}.zip");
         debug!("artifact: {}", artifact);
-        let url = format!(
-            "{}/{}",
-            &self.mirror,
-            get_download_path(core_type_meta, artifact.clone())
-        );
+        let url = format!("https://github.com/MetaCubeX/mihomo/releases/download/{tag}/{artifact}");
         debug!("url: {}", url);
         let file_path = tmp_dir.path().join(&artifact);
         debug!("file path: {:?}", file_path);
@@ -245,7 +265,6 @@ impl Updater {
         Ok(artifact)
     }
 }
-
 
 /// 把下载好的内核拷到目标位置，普通拷贝失败就提权拷贝
 async fn copy_core_file(
@@ -363,39 +382,4 @@ fn decompress_and_set_permission(
     let mut core_file = std::fs::File::create(&tmp_core)?;
     std::io::copy(&mut buff.as_slice(), &mut core_file)?;
     Ok(())
-}
-
-pub async fn get_latest_version_manifest(mirror: &str) -> Result<ManifestVersion> {
-    let url = format!(
-        "{}/LibNyanpasu/clash-nyanpasu/raw/dev/manifest/version.json",
-        mirror
-    );
-    log::debug!("{}", url);
-    let client = crate::utils::candy::get_reqwest_client()?;
-    let res = client.get(url).send().await?;
-    let status_code = res.status();
-    if !status_code.is_success() {
-        anyhow::bail!(
-            "failed to get latest version manifest: response status is {}, expected 200",
-            status_code
-        );
-    }
-    Ok(res.json::<ManifestVersion>().await?)
-}
-
-enum CoreTypeMeta {
-    Mihomo(String),
-    MihomoAlpha,
-}
-
-fn get_download_path(core_type: CoreTypeMeta, artifact: String) -> String {
-    match core_type {
-        CoreTypeMeta::Mihomo(tag) => {
-            format!("MetaCubeX/mihomo/releases/download/{}/{}", tag, artifact)
-        }
-        CoreTypeMeta::MihomoAlpha => format!(
-            "MetaCubeX/mihomo/releases/download/Prerelease-Alpha/{}",
-            artifact
-        ),
-    }
 }

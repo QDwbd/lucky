@@ -1,4 +1,5 @@
 import { BasePage, DialogRef } from "@/components/base";
+import MDYSwitch from "@/components/common/mdy-switch";
 import { ProfileItem } from "@/components/profile/profile-item";
 import { ProfileMore } from "@/components/profile/profile-more";
 import {
@@ -40,7 +41,15 @@ import {
   TextSnippetOutlined,
 } from "@mui/icons-material";
 import { LoadingButton } from "@mui/lab";
-import { Box, Button, Grid, IconButton, Stack, TextField } from "@mui/material";
+import {
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useLockFn } from "ahooks";
 import { throttle } from "lodash-es";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -55,6 +64,8 @@ export default function ProfilePage() {
   const navigate = useNavigate();
 
   const [url, setUrl] = useState("");
+  // default on, same as the old hardcoded with_proxy: true; not persisted
+  const [importWithProxy, setImportWithProxy] = useState(true);
   const [activating, setActivating] = useState("");
   const [loading, setLoading] = useState(false);
   const [sectionOverflowStatus, setSectionOverflowStatus] = useState(false);
@@ -135,7 +146,7 @@ export default function ProfilePage() {
     const beforeUids = new Set((profiles.items || []).map((e) => e.uid));
 
     try {
-      await importProfile(importUrl);
+      await importProfile(importUrl, importWithProxy);
       useNotification({
         title: t("Success"),
         body: "Successfully import profile.",
@@ -401,6 +412,15 @@ export default function ProfilePage() {
             ),
           }}
         />
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Typography variant="body2" sx={{ whiteSpace: "nowrap" }}>
+            {t("Import via System Proxy")}
+          </Typography>
+          <MDYSwitch
+            checked={importWithProxy}
+            onChange={(e) => setImportWithProxy(e.target.checked)}
+          />
+        </Box>
         <LoadingButton
           disabled={!url || loading}
           loading={loading}

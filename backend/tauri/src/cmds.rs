@@ -300,6 +300,36 @@ pub async fn pick_background_image() -> CmdResult<Option<String>> {
     }
 }
 
+/// pick a local profile file with the native dialog and read its content.
+/// returns (file name, content), or None when the user cancels.
+/// the webview file input does not open its dialog on first launch,
+/// so this must not go through the frontend.
+#[tauri::command]
+pub async fn pick_profile_file() -> CmdResult<Option<(String, String)>> {
+    let (tx, rx) = tokio::sync::oneshot::channel::<Option<std::path::PathBuf>>();
+
+    FileDialogBuilder::new()
+        .set_title("Choose a profile file")
+        .add_filter("YAML", &["yaml", "yml"])
+        .pick_file(move |path| {
+            let _ = tx.send(path);
+        });
+
+    match rx.await {
+        Ok(Some(path)) => {
+            let name = path
+                .file_name()
+                .map(|name| name.to_string_lossy().to_string())
+                .unwrap_or_default();
+            let content = std::fs::read_to_string(&path)
+                .map_err(|err| format!("failed to read the profile file: {err}"))?;
+            Ok(Some((name, content)))
+        }
+        Ok(None) => Ok(None),
+        Err(_) => Err("failed to pick the profile file".into()),
+    }
+}
+
 #[tauri::command]
 pub async fn collect_logs() -> CmdResult {
     let now = Local::now().format("%Y-%m-%d");

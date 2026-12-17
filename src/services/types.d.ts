@@ -93,7 +93,8 @@ interface IConnections {
 
 interface IClashInfo {
   port?: number; // clash mixed port
-  server?: string; // external-controller
+  server?: string; // external-controller client address (0.0.0.0 shown as 127.0.0.1)
+  bind?: string; // original external-controller bind, e.g. 0.0.0.0:8080
   secret?: string;
 }
 

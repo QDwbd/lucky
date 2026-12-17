@@ -1,11 +1,11 @@
 import {
   getProfiles,
+  getProxies,
   patchProfile,
   patchProfilesConfig,
+  selectProxy,
 } from "@/services/cmds";
 import useSWR, { mutate } from "swr";
-import { updateProxy } from "@/services/api";
-import { getProxies } from "@/services/cmds";
 export const useProfiles = () => {
   const { data: profiles, mutate: mutateProfiles } = useSWR(
     "getProfiles",
@@ -73,7 +73,7 @@ export const useProfiles = () => {
 
     const results = tasks.length
       ? await Promise.allSettled(
-          tasks.map((task) => updateProxy(task.name, task.now)),
+          tasks.map((task) => selectProxy(task.name, task.now)),
         )
       : [];
 

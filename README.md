@@ -1,176 +1,82 @@
 # Lucky
 
-## 项目结构
+Windows 上的 mihomo 客户端，Tauri + React + Rust。只支持 Windows，不支持 macOS / Linux。
 
-```text
-lucky/
-├── backend/                    # Rust 后端（Cargo workspace）
-│   ├── tauri/                  # Tauri 应用主程序
-│   │   ├── src/                #   Rust 源码（配置 / 核心 / 任务 / 托盘 / 增强脚本）
-│   │   ├── icons/              #   应用与托盘图标
-│   │   ├── templates/          #   NSIS / MSI 安装包模板
-│   │   ├── sidecar/            #   mihomo 核心（由 pnpm check 下载）
-│   │   └── resources/          #   运行时资源（由 pnpm check 下载）
-│   ├── sysproxy-rs/            # 系统代理设置库（workspace 成员）
-│   └── tauri-plugin-deep-link/ # 深链插件（vendored）
-├── src/                        # React 前端
-│   ├── assets/                 #   样式 / 字体 / 图片
-│   ├── components/             #   UI 组件（base / proxy / profile / setting 等）
-│   ├── hooks/                  #   自定义 hooks
-│   ├── locales/                #   前端 i18n（en / ru / zh）
-│   ├── pages/                  #   页面（generouted 文件式路由）
-│   ├── services/               #   Tauri 命令与 Clash API 封装
-│   └── utils/                  #   工具函数
-├── locales/                    # Rust 端 i18n（en / zh）
-├── manifest/                   # mihomo 版本清单
-├── scripts/                    # 构建 / 发布辅助脚本
-└── .github/workflows/          # CI 工作流
-```
+## 安装
 
-## 环境要求
+从 Release 下载安装包，exe（NSIS）或 MSI 都行，功能一样。
 
-请先安装以下工具：
+只在线安装：系统缺 WebView2 时安装器会联网装上，不带离线包，安装包不到 50M。
 
-1. [Git](https://git-scm.com/)
-2. [Node.js](https://nodejs.org/)（建议使用当前 LTS 版本）
-3. [pnpm](https://pnpm.io/installation)
-4. [Rust / Cargo](https://www.rust-lang.org/tools/install)（仓库包含 `rust-toolchain`，自动锁定 `stable` 工具链）
-5. [Tauri v1 系统依赖](https://tauri.app/v1/guides/getting-started/prerequisites)
-6. Windows 构建环境：Visual Studio Build Tools / MSVC、WebView2、LLVM 等
+卸载会删干净全部数据、缓存、注册表项和系统服务，电脑里不留任何东西；升级安装不清数据，配置保留。
 
-安装 pnpm：
+## 功能
 
-```bash
-npm install -g pnpm
-```
+- 配置管理：订阅链接导入、本地 YAML 文件导入、深链 `lucky://` 导入
+  - 本地文件用系统原生选文件窗口
+  - 深链导入前先弹确认框显示完整链接，确认了才导入
+  - 顶部导入可开关「通过系统代理导入」
+- 代理模式：系统代理、TUN 模式
+  - TUN 服务模式需管理员权限安装系统服务
+  - 卸载时服务一并停掉删除
+- 内核更新：正式版与 alpha 都从 mihomo 官方（MetaCubeX/mihomo）获取，带版本校验和失败回滚
+- 无应用自动更新：新版本手动下载安装包升级，升级不清数据
+- 托盘菜单、全局快捷键、开机自启
+- 界面语言：简体中文 / English / Русский
 
-## 快速开始
+## 构建
 
-### 1. 克隆仓库
+需要：
+
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) LTS
+- [pnpm](https://pnpm.io/installation) 9
+- [Rust](https://www.rust-lang.org/tools/install)（`rust-toolchain` 已钉 1.100.1，自动选用）
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/)（MSVC）
+- [WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)（Win11 自带，Win10 装了 Edge 也有）
 
 ```bash
 git clone https://github.com/QDwbd/lucky.git
 cd lucky
-```
-
-### 2. 安装依赖
-
-```bash
 pnpm install
+pnpm check   # 下载 mihomo 内核、服务程序、wintun、geo 数据等运行时资源
+pnpm dev     # 开发
+pnpm build   # 打包 exe / MSI 安装包
 ```
 
-### 3. 准备 sidecar 与资源文件
+`pnpm check` 下载的资源都带 sha256 校验，校验不过构建直接失败。强制重新下载加 `--force`。
 
-开发或打包前，需要下载 mihomo 核心、系统服务、GeoIP / GeoSite 数据等运行时文件：
-
-```bash
-pnpm check
-```
-
-脚本会将以下内容分别下载到 `backend/tauri/sidecar/` 与 `backend/tauri/resources/`：
-
-| 文件 | 用途 |
+| 命令 | 说明 |
 | --- | --- |
-| `mihomo-*.exe` / `mihomo-alpha-*.exe` | Clash 核心 sidecar |
-| `wintun.dll` | TUN 模式虚拟网卡驱动（Windows） |
-| `clash-verge-service.exe` 等 | 系统服务（Windows） |
-| `Country.mmdb` / `geosite.dat` / `geoip.dat` | 规则数据 |
-| `enableLoopback.exe` | UWP 回环工具（Windows） |
+| `pnpm dev` | 启动 Tauri 开发环境 |
+| `pnpm web:dev` | 只启动前端预览（端口 3000） |
+| `pnpm web:build` | 构建前端静态资源 |
+| `pnpm check` | 下载 sidecar 与运行时资源 |
+| `pnpm build` | 构建 Windows x64 安装包（NSIS / MSI） |
+| `pnpm lint` | 全部代码检查 |
+| `pnpm test:backend` | Rust 后端测试 |
+| `pnpm fmt` | 格式化代码 |
 
-如需强制重新下载（覆盖已存在文件），可附加 `--force`：
+构建产物在 `backend/target/x86_64-pc-windows-msvc/release/bundle/`。
 
-```bash
-pnpm check --force
-```
+CI 只有 mihomo 正式版更新时才构建并发布 Release，普通 push 只更新版本清单，不构建。
 
-### 4. 启动开发环境
+依赖版本由 `pnpm-lock.yaml` 与 `backend/Cargo.lock` 钉死，每次构建用的版本一致。
 
-启动完整的 Tauri 桌面应用：
+## 数据
 
-```bash
-pnpm dev
-```
+配置、订阅缓存、日志在用户目录下（`%USERPROFILE%\.config\lucky` 等）。也可在设置里改数据目录，或用便携模式（程序目录建 `.config/PORTABLE` 标记文件）。
 
-仅启动 Web 前端预览：
-
-```bash
-pnpm web:dev
-```
-
-默认 Vite 开发服务端口为 `3000`。
-
-## 常用命令
-
-| 命令                   | 说明                               |
-| ---------------------- | ---------------------------------- |
-| `pnpm dev`             | 启动 Tauri 开发环境                |
-| `pnpm web:dev`         | 启动 Vite 前端开发服务             |
-| `pnpm web:build`       | 构建前端静态资源                   |
-| `pnpm build`           | 构建 Windows x64 安装包（NSIS / MSI） |
-| `pnpm check`           | 检查并下载 sidecar 与运行时资源    |
-| `pnpm lint`            | 运行全部 lint 检查                 |
-| `pnpm lint:ts`         | TypeScript 类型检查                |
-| `pnpm lint:styles`     | Stylelint 检查                     |
-| `pnpm lint:clippy`     | Rust Clippy 检查                   |
-| `pnpm lint:rustfmt`    | Rust 格式检查                       |
-| `pnpm test:backend`    | 运行 Rust 后端测试                 |
-| `pnpm fmt`             | 格式化前端与后端代码               |
-| `pnpm generate:manifest:latest-version` | 更新 mihomo 版本清单  |
-
-## 构建打包
-
-### 前端构建
-
-```bash
-pnpm web:build
-```
-
-构建产物输出到 `dist/`，Tauri 配置会将其作为桌面端打包资源。
-
-### 桌面应用构建
-
-```bash
-pnpm build
-```
-
-当前构建脚本指定的目标平台为 `x86_64-pc-windows-msvc`，打包产物为 NSIS 安装包与 MSI
-安装包，安装包模板位于 `backend/tauri/templates/`。构建完成后可在
-`backend/target/x86_64-pc-windows-msvc/release/bundle/` 下找到产物。
-
-## 代码检查与测试
-
-提交前建议运行：
-
-```bash
-pnpm lint
-pnpm test:backend
-```
-
-如果只修改文档，可仅运行格式检查：
-
-```bash
-pnpm lint:prettier
-```
-
-CI（`.github/workflows/build.yml`）会在每次 push 到 `main` 或定时任务中自动检查 mihomo
-版本更新、构建应用并发布 GitHub Release。
+当前配置损坏时启动会弹错误框报错，不会以空配置启动覆盖原配置。
 
 ## 常见问题
 
-### `pnpm dev` / `pnpm build` 提示找不到 sidecar
+**构建提示找不到 sidecar**：先跑 `pnpm check` 下载内核与资源。下载慢可设 `HTTP_PROXY` / `HTTPS_PROXY`。
 
-请先运行 `pnpm check` 下载 mihomo 核心与运行时资源。若下载缓慢，可在运行前通过
-`HTTP_PROXY` / `HTTPS_PROXY` 环境变量指定代理。
+**打开没反应**：多半是系统没 WebView2，装 Edge 或 WebView2 Runtime 后再开。
 
-### Rust 工具链版本
-
-仓库根目录的 `rust-toolchain` 文件固定使用 `stable` 工具链，`cargo` 会自动按该文件选择版本。
-
-### 数据存储位置
-
-应用数据（配置、订阅缓存、日志）存储在系统用户目录下；Windows 下如需使用自定义数据目录，
-可在设置中指定，或使用便携版模式（在程序目录创建 `.config/PORTABLE` 标记文件）。
+**卸载后数据还在吗**：不在，全部删干净。想保留配置先自己备份。
 
 ## 许可证
 
-本项目使用 [GPL-3.0](./LICENSE) 许可证。
+GPL-3.0

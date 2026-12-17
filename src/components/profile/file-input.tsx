@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useLockFn } from "ahooks";
 import { useTranslation } from "react-i18next";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
+import { pickProfileFile } from "@/services/cmds";
 import { Box, Button, Typography } from "@mui/material";
 
 interface Props {
@@ -12,39 +13,27 @@ export const FileInput = (props: Props) => {
   const { onChange } = props;
 
   const { t } = useTranslation();
-  // file input
-  const inputRef = useRef<any>();
   const [loading, setLoading] = useState(false);
   const [fileName, setFileName] = useState("");
 
-  const onFileInput = useLockFn(async (e: any) => {
-    const file = e.target.files?.[0] as File;
-
-    if (!file) return;
-
-    // clear so picking the same file again still fires onChange
-    e.target.value = "";
-    setFileName(file.name);
+  // use the native dialog from the backend: the webview file input
+  // does not open its dialog on first launch
+  const onPickFile = useLockFn(async () => {
     setLoading(true);
-
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        resolve(null);
-        onChange(event.target?.result as string);
-      };
-      reader.onerror = reject;
-      reader.readAsText(file);
-    })
-      .catch((err: any) => {
-        setFileName("");
-        useNotification({
-          title: t("Error"),
-          body: err?.message || String(err),
-          type: NotificationType.Error,
-        });
-      })
-      .finally(() => setLoading(false));
+    try {
+      const picked = await pickProfileFile();
+      if (!picked) return;
+      setFileName(picked[0]);
+      onChange(picked[1]);
+    } catch (err: any) {
+      useNotification({
+        title: t("Error"),
+        body: err?.message || String(err),
+        type: NotificationType.Error,
+      });
+    } finally {
+      setLoading(false);
+    }
   });
 
   return (
@@ -52,18 +41,11 @@ export const FileInput = (props: Props) => {
       <Button
         variant="outlined"
         sx={{ flex: "none" }}
-        onClick={() => inputRef.current?.click()}
+        disabled={loading}
+        onClick={onPickFile}
       >
         {t("Choose File")}
       </Button>
-
-      <input
-        type="file"
-        accept=".yaml,.yml"
-        ref={inputRef}
-        style={{ display: "none" }}
-        onChange={onFileInput}
-      />
 
       <Typography noWrap sx={{ ml: 1 }}>
         {loading ? "Loading..." : fileName}

@@ -2,7 +2,6 @@ import generouted from "@generouted/react-router/plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import monaco from "vite-plugin-monaco-editor";
-import sassDts from "vite-plugin-sass-dts";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 // https://vitejs.dev/config/
@@ -15,7 +14,6 @@ export default defineConfig(({ command }) => {
       tsconfigPaths(),
       react(),
       generouted(),
-      sassDts(),
       monaco({ languageWorkers: ["editorWorkerService", "typescript"] }),
     ],
     esbuild: {

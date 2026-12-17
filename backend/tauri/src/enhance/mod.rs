@@ -8,6 +8,7 @@ use self::field::*;
 
 use self::{chain::*, merge::*, script::*, tun::*};
 use crate::config::Config;
+use anyhow::{Context, Result};
 use serde_yaml::Mapping;
 use std::collections::{HashMap, HashSet};
 
@@ -15,7 +16,8 @@ type ResultLog = Vec<(String, String)>;
 
 /// Enhance mode
 /// 返回最终配置、该配置包含的键、和script执行的结果
-pub fn enhance() -> (Mapping, Vec<String>, HashMap<String, ResultLog>) {
+/// 当前 profile 读失败直接报错，不拿空配置冒充正常（chain/script 失败仍只记日志）
+pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
     // config.yaml 的配置
     let clash_config = { Config::clash().latest().0.clone() };
 
@@ -34,13 +36,11 @@ pub fn enhance() -> (Mapping, Vec<String>, HashMap<String, ResultLog>) {
         let profiles = Config::profiles();
         let profiles = profiles.latest();
 
-        let current = match profiles.current_mapping() {
-            Ok(current) => current,
-            Err(err) => {
-                log::error!(target: "app", "failed to load current profile: {err}");
-                Mapping::default()
-            }
-        };
+        // 没选当前 profile 时 current_mapping 返回空 Mapping 不报错；
+        // 选了但文件丢失/损坏必须报错，别静默生成空配置覆盖旧运行配置
+        let current = profiles
+            .current_mapping()
+            .context("failed to load current profile")?;
 
         let chain = match profiles.chain.as_ref() {
             Some(chain) => chain
@@ -133,5 +133,5 @@ pub fn enhance() -> (Mapping, Vec<String>, HashMap<String, ResultLog>) {
     exists_set.extend(exists_keys.into_iter().filter(|s| clash_fields.contains(s)));
     exists_keys = exists_set.into_iter().collect();
 
-    (config, exists_keys, result_map)
+    Ok((config, exists_keys, result_map))
 }

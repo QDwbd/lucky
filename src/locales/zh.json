@@ -20,6 +20,8 @@
   "Profiles": "配置",
   "Profile URL": "配置文件链接",
   "Import": "导入",
+  "Import via System Proxy": "通过系统代理导入",
+  "Import Subscription?": "导入这个订阅？",
   "New": "新建",
   "Create Profile": "新建配置",
   "Choose File": "选择文件",

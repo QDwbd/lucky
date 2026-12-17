@@ -3,6 +3,7 @@ import fs from "fs-extra";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch, { type RequestInit } from "node-fetch";
 import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 
@@ -80,8 +81,7 @@ function mihomo(): BinInfo {
 }
 
 function mihomoAlpha(): BinInfo {
-  const template =
-    versionManifest.arch_template.mihomo_alpha["windows-x86_64"];
+  const template = versionManifest.arch_template.mihomo_alpha["windows-x86_64"];
   const tmpFile = template.replace("{}", MIHOMO_ALPHA_VERSION);
   return {
     name: "mihomo-alpha",
@@ -167,6 +167,10 @@ async function resolveSidecar(binInfo: BinInfo) {
  */
 async function resolveWintun() {
   const url = "https://www.wintun.net/builds/wintun-0.14.1.zip";
+  // Pinned sha256 of the zip above; a mismatch fails the build
+  // instead of bundling whatever the server returned.
+  const sha256 =
+    "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51";
 
   const tempDir = path.join(TEMP_DIR, "wintun");
   const tempZip = path.join(tempDir, "wintun.zip");
@@ -177,14 +181,14 @@ async function resolveWintun() {
   if (
     !FORCE &&
     (await fs.pathExists(targetPath)) &&
-    (await isUpToDate("wintun", url))
+    (await isUpToDate("wintun", `${url}#${sha256}`))
   )
     return;
 
   await fs.mkdirp(tempDir);
   try {
     if (!(await fs.pathExists(tempZip))) {
-      await downloadFile(url, tempZip);
+      await downloadFile(url, tempZip, sha256);
     }
 
     // unzip
@@ -205,7 +209,7 @@ async function resolveWintun() {
     throw err;
   }
   await fs.remove(tempDir).catch(() => {});
-  await writeStamp("wintun", url);
+  await writeStamp("wintun", `${url}#${sha256}`);
 
   consola.success(colorize`resolve {green wintun.dll} finished`);
 }
@@ -216,33 +220,41 @@ async function resolveWintun() {
 async function resolveResource(binInfo: {
   file: string;
   downloadURL: string;
+  // Pinned sha256 of the file, for resources whose upstream only
+  // publishes a rolling "latest" tag (see below).
+  sha256?: string;
+  // URL of an upstream "<file>.sha256sum" to verify against, for
+  // resources that update often and must stay fresh.
+  sha256URL?: string;
 }) {
-  const { file, downloadURL } = binInfo;
+  const { file, downloadURL, sha256URL } = binInfo;
+  const sha256 = sha256URL ? await fetchSha256(sha256URL) : binInfo.sha256;
+  // The stamp includes the hash, so a changed hash (pinned bump or
+  // new upstream data) triggers a re-download instead of reusing
+  // the cached file forever. This replaces the old "always
+  // re-download /latest/ URLs" rule: pinned files are now skipped
+  // when unchanged, and geo files refresh when upstream publishes
+  // a new hash.
+  const stampValue = sha256 ? `${downloadURL}#${sha256}` : downloadURL;
 
   const resDir = path.join(TAURI_APP_DIR, "resources");
   const targetPath = path.join(resDir, file);
 
-  // "latest" URLs never change, so the stamp can never tell that
-  // upstream published a newer file; always re-download those.
   if (
     !FORCE &&
-    !downloadURL.includes("/latest/") &&
     (await fs.pathExists(targetPath)) &&
-    (await isUpToDate(file, downloadURL))
+    (await isUpToDate(file, stampValue))
   )
     return;
 
   await fs.mkdirp(resDir);
-  await downloadFile(downloadURL, targetPath);
-  await writeStamp(file, downloadURL);
+  await downloadFile(downloadURL, targetPath, sha256);
+  await writeStamp(file, stampValue);
 
   consola.success(colorize`resolve {green ${file}} finished`);
 }
 
-/**
- * download file and save to `path`
- */
-async function downloadFile(url: string, filePath: string) {
+async function fetchWithProxy(url: string) {
   const options: Partial<RequestInit> = {};
 
   const httpProxy =
@@ -255,18 +267,52 @@ async function downloadFile(url: string, filePath: string) {
     options.agent = new HttpsProxyAgent(httpProxy);
   }
 
-  const response = await fetch(url, {
+  return fetch(url, {
     ...options,
     method: "GET",
     headers: { "Content-Type": "application/octet-stream" },
     signal: AbortSignal.timeout(120_000),
   });
+}
+
+// Fetch an upstream "<file>.sha256sum" (format: "<hex>  <filename>")
+// and return the expected sha256.
+async function fetchSha256(url: string) {
+  const response = await fetchWithProxy(url);
+  if (!response.ok) {
+    throw new Error(`download failed: ${response.status} ${url}`);
+  }
+  const match = (await response.text()).match(/^[0-9a-fA-F]{64}/);
+  if (!match) {
+    throw new Error(`invalid sha256sum file: ${url}`);
+  }
+  return match[0].toLowerCase();
+}
+
+/**
+ * download file and save to `path`
+ * when `sha256` is given, the download is verified against it
+ * before anything is written to the target path; a mismatch
+ * throws, which fails the task and ultimately the build
+ */
+async function downloadFile(url: string, filePath: string, sha256?: string) {
+  const response = await fetchWithProxy(url);
   if (!response.ok) {
     throw new Error(`download failed: ${response.status} ${url}`);
   }
   const buffer = await response.arrayBuffer();
   if (buffer.byteLength === 0) {
     throw new Error(`download failed: empty file ${url}`);
+  }
+  if (sha256) {
+    const actual = createHash("sha256")
+      .update(new Uint8Array(buffer))
+      .digest("hex");
+    if (actual !== sha256.toLowerCase()) {
+      throw new Error(
+        `sha256 mismatch for ${url}: expected ${sha256}, got ${actual}`,
+      );
+    }
   }
   const tmpPath = `${filePath}.tmp`;
   try {
@@ -285,42 +331,64 @@ async function downloadFile(url: string, filePath: string) {
 /**
  * main
  */
+// The service exes come from the rolling "latest" tag (a 2023-12-14
+// release; newer v2.x releases ship differently named nyanpasu-service
+// zips, which the backend does not expect). The repo used to be
+// greenhat616/clash-verge-service and now redirects here. Since there
+// is no version tag to pin, the sha256 of each exe is pinned instead.
+// To update: download the new exe, run sha256sum on it, replace below.
 const SERVICE_URL =
-  "https://github.com/greenhat616/clash-verge-service/releases/download/latest";
+  "https://github.com/libnyanpasu/nyanpasu-runtime/releases/download/latest";
 const resolveService = () =>
   resolveResource({
     file: "clash-verge-service.exe",
     downloadURL: `${SERVICE_URL}/clash-verge-service.exe`,
+    sha256: "c7a1687a657fd1f691d94302e7dcf4c3d960b977f9ffb4de236ff0f83b98e58b",
   });
 const resolveInstall = () =>
   resolveResource({
     file: "install-service.exe",
     downloadURL: `${SERVICE_URL}/install-service.exe`,
+    sha256: "95e82a404d24a15cf310243721c3357c77db837f0c2a275e692742f4f9c37754",
   });
 const resolveUninstall = () =>
   resolveResource({
     file: "uninstall-service.exe",
     downloadURL: `${SERVICE_URL}/uninstall-service.exe`,
+    sha256: "a061a87f74be66408e2c7352db9ea405355902da7c43accb95a1fbfe5fa070bf",
   });
+// meta-rules-dat only publishes a rolling "latest" tag and updates
+// daily, so pinning a hash would freeze the geo data and break the
+// build on the next upstream update. Verify against the upstream
+// .sha256sum instead; the stamp includes the hash, so local copies
+// refresh when upstream publishes new data.
+const GEO_URL =
+  "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest";
 const resolveMmdb = () =>
   resolveResource({
     file: "Country.mmdb",
-    downloadURL: `https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb`,
+    downloadURL: `${GEO_URL}/country.mmdb`,
+    sha256URL: `${GEO_URL}/country.mmdb.sha256sum`,
   });
 const resolveGeosite = () =>
   resolveResource({
     file: "geosite.dat",
-    downloadURL: `https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat`,
+    downloadURL: `${GEO_URL}/geosite.dat`,
+    sha256URL: `${GEO_URL}/geosite.dat.sha256sum`,
   });
 const resolveGeoIP = () =>
   resolveResource({
     file: "geoip.dat",
-    downloadURL: `https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat`,
+    downloadURL: `${GEO_URL}/geoip.dat`,
+    sha256URL: `${GEO_URL}/geoip.dat.sha256sum`,
   });
+// uwp-tool only publishes a rolling "latest" tag (2023-11-22), so
+// pin the sha256 like the service exes above.
 const resolveEnableLoopback = () =>
   resolveResource({
     file: "enableLoopback.exe",
     downloadURL: `https://github.com/Kuingsmile/uwp-tool/releases/download/latest/enableLoopback.exe`,
+    sha256: "f0c328376bd5ae0ef3b0eb19ac1f343c24a9abfe7bc1008d3b2f6ef3573d04d1",
   });
 
 const tasks = [
@@ -362,10 +430,7 @@ async function runTask() {
         await task.func();
         break;
       } catch (err) {
-        consola.warn(
-          `task::${task.name} try ${i} ==`,
-          (err as Error).message,
-        );
+        consola.warn(`task::${task.name} try ${i} ==`, (err as Error).message);
         if (i === task.retry - 1) {
           throw new Error(
             `task::${task.name} failed: ${(err as Error).message}`,

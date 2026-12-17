@@ -146,7 +146,7 @@ export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
             value={hotkeyMap[func] ?? []}
             onChange={(v) => {
               const map = { ...hotkeyMapRef.current, [func]: v };
-              hotkeyMapRef.current = map;
+              (hotkeyMapRef as { current: typeof map }).current = map;
               setHotkeyMap(map);
             }}
           />

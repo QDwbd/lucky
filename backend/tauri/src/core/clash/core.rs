@@ -379,8 +379,11 @@ impl CoreManager {
 
         Config::verge().draft().clash_core = Some(clash_core);
 
-        // 更新配置
-        Config::generate()?;
+        // 更新配置，失败就丢掉 verge draft，别让没切换成功的核心留在 latest() 里
+        if let Err(err) = Config::generate() {
+            Config::verge().discard();
+            return Err(err);
+        }
 
         if let Err(err) = self.check_config().await {
             Config::verge().discard();

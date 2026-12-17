@@ -39,8 +39,6 @@ ${StrLoc}
 !define DISPLAYLANGUAGESELECTOR "{{display_language_selector}}"
 !define INSTALLWEBVIEW2MODE "{{install_webview2_mode}}"
 !define WEBVIEW2INSTALLERARGS "{{webview2_installer_args}}"
-!define WEBVIEW2BOOTSTRAPPERPATH "{{webview2_bootstrapper_path}}"
-!define WEBVIEW2INSTALLERPATH "{{webview2_installer_path}}"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCTNAME}"
 !define MANUPRODUCTKEY "Software\${MANUFACTURER}\${PRODUCTNAME}"
 !define UNINSTALLERSIGNCOMMAND "{{uninstaller_sign_cmd}}"
@@ -328,25 +326,10 @@ Var AppStartMenuFolder
 
 ; Uninstaller Pages
 ; 1. Confirm uninstall page
-Var DeleteAppDataCheckbox
-Var DeleteAppDataCheckboxState
-!define /ifndef WS_EX_LAYOUTRTL         0x00400000
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ConfirmShow
-Function un.ConfirmShow
-    FindWindow $1 "#32770" "" $HWNDPARENT ; Find inner dialog
-    ${If} $(^RTL) == 1
-      System::Call 'USER32::CreateWindowEx(i${__NSD_CheckBox_EXSTYLE}|${WS_EX_LAYOUTRTL},t"${__NSD_CheckBox_CLASS}",t "$(deleteAppData)",i${__NSD_CheckBox_STYLE},i 50,i 100,i 400, i 25,i$1,i0,i0,i0)i.s'
-    ${Else}
-      System::Call 'USER32::CreateWindowEx(i${__NSD_CheckBox_EXSTYLE},t"${__NSD_CheckBox_CLASS}",t "$(deleteAppData)",i${__NSD_CheckBox_STYLE},i 0,i 100,i 400, i 25,i$1,i0,i0,i0)i.s'
-    ${EndIf}
-    Pop $DeleteAppDataCheckbox
-    SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
-    SendMessage $DeleteAppDataCheckbox ${WM_SETFONT} $1 1
-FunctionEnd
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.ConfirmLeave
-Function un.ConfirmLeave
-    SendMessage $DeleteAppDataCheckbox ${BM_GETCHECK} 0 0 $DeleteAppDataCheckboxState
-FunctionEnd
+; No delete-app-data checkbox: a real uninstall always removes
+; everything, upgrades (/P) keep user data.
+Var UninstallPassive
+Var InstallDirIsLucky
 !insertmacro MUI_UNPAGE_CONFIRM
 
 ; 2. Uninstalling Page
@@ -512,22 +495,6 @@ Section WebView2
     Goto install_webview2
   !endif
 
-  !if "${INSTALLWEBVIEW2MODE}" == "embedBootstrapper"
-    Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-    File "/oname=$TEMP\MicrosoftEdgeWebview2Setup.exe" "${WEBVIEW2BOOTSTRAPPERPATH}"
-    DetailPrint "$(installingWebview2)"
-    StrCpy $6 "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-    Goto install_webview2
-  !endif
-
-  !if "${INSTALLWEBVIEW2MODE}" == "offlineInstaller"
-    Delete "$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe"
-    File "/oname=$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe" "${WEBVIEW2INSTALLERPATH}"
-    DetailPrint "$(installingWebview2)"
-    StrCpy $6 "$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe"
-    Goto install_webview2
-  !endif
-
   Goto webview2_done
 
   install_webview2:
@@ -676,30 +643,51 @@ Section Uninstall
   !insertmacro CheckAllluckyProcesses
   ; !insertmacro CheckIfAppIsRunning
 
+  ; /P is passed by the installer when upgrading/reinstalling over an
+  ; existing install: then only the old program files are removed and
+  ; all user data, registrations and the service are kept. A real
+  ; uninstall (no /P) removes everything, unconditionally.
+  StrCpy $UninstallPassive 0
   ${GetOptions} $CMDLINE "/P" $R0
-  IfErrors 0 skip_cleanup
+  IfErrors +2 0
+    StrCpy $UninstallPassive 1
+
+  ; Remember whether $INSTDIR really is a lucky install dir before
+  ; deleting anything; the recursive cleanup below only runs then.
+  StrCpy $InstallDirIsLucky 0
+  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${OrIf} ${FileExists} "$INSTDIR\uninstall.exe"
+    StrCpy $InstallDirIsLucky 1
+  ${EndIf}
+
+  ${If} $UninstallPassive != 1
     ; Remove the Windows service if it was installed.
     ; Errors are ignored: it may not exist, or we may lack admin rights.
     IfFileExists "$INSTDIR\resources\uninstall-service.exe" 0 +2
       ExecWait '"$INSTDIR\resources\uninstall-service.exe"'
     ExecWait 'sc.exe stop clash-verge-service'
-    ExecWait 'sc.exe delete clash-verge-service'
     ExecWait 'sc.exe stop lucky-service'
+    Sleep 1000
+    ExecWait 'sc.exe delete clash-verge-service'
     ExecWait 'sc.exe delete lucky-service'
     ; Turn the system proxy off if it points at the local core,
-    ; otherwise the machine is left with a dead proxy.
+    ; otherwise the machine is left with a dead proxy. AutoConfigURL
+    ; is the user's own PAC setting (lucky only restores it), keep it.
     ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyServer"
     StrCpy $R1 $R0 10
     ${If} $R1 == "127.0.0.1:"
       WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyEnable" 0
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyServer"
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyOverride"
     ${EndIf}
     ; Auto-launch and deep link registrations point at the deleted exe.
+    ; The app writes both under HKCU (auto-launch value name is the exe
+    ; file stem, deep link is HKCU\Software\Classes\lucky).
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "lucky"
     DeleteRegKey HKCU "Software\Classes\lucky"
-  skip_cleanup:
+  ${EndIf}
 
   ; Delete the app directory and its content from disk
-  ; Copy main executable
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
 
   ; Delete resources
@@ -720,55 +708,92 @@ Section Uninstall
   {{/each}}
   RMDir "$INSTDIR"
 
-  ; Remove start menu shortcut
+  ; Real uninstall: also remove any residual in the install dir
+  ; (portable .config, logs, leftover files). Never on upgrade (/P).
+  ${If} $UninstallPassive != 1
+  ${AndIf} $InstallDirIsLucky == 1
+  ${AndIf} $INSTDIR != ""
+    RMDir /r /REBOOTOK "$INSTDIR"
+  ${EndIf}
+
+  ; Start menu folder name comes from the registry, read it before
+  ; deleting the manufacturer key below. Shell context is still the
+  ; install-mode context here, so SHCTX is this install's hive.
   !insertmacro MUI_STARTMENU_GETFOLDER Application $AppStartMenuFolder
-  Delete "$SMPROGRAMS\$AppStartMenuFolder\${MAINBINARYNAME}.lnk"
-  RMDir "$SMPROGRAMS\$AppStartMenuFolder"
+  ${If} $AppStartMenuFolder == ""
+    StrCpy $AppStartMenuFolder "${PRODUCTNAME}"
+  ${EndIf}
 
-  ; Remove desktop shortcuts
-  Delete "$DESKTOP\${MAINBINARYNAME}.lnk"
-
-  ; Remove registry information for add/remove programs
-  !if "${INSTALLMODE}" == "both"
+  ; Remove registry information for add/remove programs.
+  ; Upgrade (/P): only this install's hive, the new installer rewrites
+  ; it. Real uninstall: both hives, so a previous perUser/perMachine
+  ; install leaves nothing behind either.
+  ${If} $UninstallPassive == 1
     DeleteRegKey SHCTX "${UNINSTKEY}"
-  !else if "${INSTALLMODE}" == "perMachine"
-    DeleteRegKey HKLM "${UNINSTKEY}"
-  !else
+    DeleteRegValue HKCU "${MANUPRODUCTKEY}" "Installer Language"
+    DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
+    DeleteRegKey HKCU "${MANUPRODUCTKEY}"
+  ${Else}
     DeleteRegKey HKCU "${UNINSTKEY}"
-  !endif
+    DeleteRegKey HKLM "${UNINSTKEY}"
+    DeleteRegKey HKCU "${MANUPRODUCTKEY}"
+    DeleteRegKey HKLM "${MANUPRODUCTKEY}"
+  ${EndIf}
 
-  DeleteRegValue HKCU "${MANUPRODUCTKEY}" "Installer Language"
-  DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
-  DeleteRegKey HKCU "${MANUPRODUCTKEY}"
+  ; Remove shortcuts in both contexts: the install may have been
+  ; perUser or perMachine, and the other context may hold leftovers
+  ; from an earlier install. Also the MSI uninstall shortcut and a
+  ; pinned taskbar shortcut (current user only).
+  SetShellVarContext current
+  Delete "$SMPROGRAMS\$AppStartMenuFolder\${MAINBINARYNAME}.lnk"
+  Delete "$SMPROGRAMS\$AppStartMenuFolder\Uninstall ${PRODUCTNAME}.lnk"
+  RMDir "$SMPROGRAMS\$AppStartMenuFolder"
+  Delete "$DESKTOP\${MAINBINARYNAME}.lnk"
+  Delete "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\${MAINBINARYNAME}.lnk"
+  SetShellVarContext all
+  Delete "$SMPROGRAMS\$AppStartMenuFolder\${MAINBINARYNAME}.lnk"
+  Delete "$SMPROGRAMS\$AppStartMenuFolder\Uninstall ${PRODUCTNAME}.lnk"
+  RMDir "$SMPROGRAMS\$AppStartMenuFolder"
+  Delete "$DESKTOP\${MAINBINARYNAME}.lnk"
+  SetShellVarContext current
 
-  ; Delete app data
-  ${If} $DeleteAppDataCheckboxState == 1
+  ; Delete app data. Real uninstall only, always (no checkbox).
+  ${If} $UninstallPassive != 1
     SetShellVarContext current
-    RmDir /r "$APPDATA\${BUNDLEID}"
-    RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
+    ; Tauri app data / WebView2 user data (EBWebView is inside).
+    RMDir /r /REBOOTOK "$APPDATA\${BUNDLEID}"
+    RMDir /r /REBOOTOK "$LOCALAPPDATA\${BUNDLEID}"
     ; The real config dir: profiles, subscriptions, service files.
-    RmDir /r "$PROFILE\.config\lucky"
+    RMDir /r /REBOOTOK "$PROFILE\.config\lucky"
     ; Custom app dir (Settings): only delete known lucky files,
     ; and only if it really looks like a lucky config dir.
     ReadRegStr $R0 HKCU "Software\lucky" "AppDir"
     ${If} $R0 != ""
     ${AndIf} ${FileExists} "$R0\verge.yaml"
-      RmDir /r "$R0\profiles"
-      RmDir /r "$R0\logs"
-      RmDir /r "$R0\service"
-      RmDir /r "$R0\storage"
+      RMDir /r /REBOOTOK "$R0\profiles"
+      RMDir /r /REBOOTOK "$R0\logs"
+      RMDir /r /REBOOTOK "$R0\service"
+      RMDir /r /REBOOTOK "$R0\storage"
+      Delete "$R0\storage"
       Delete "$R0\config.yaml"
       Delete "$R0\verge.yaml"
       Delete "$R0\profiles.yaml"
+      Delete "$R0\lucky.yaml"
+      Delete "$R0\lucky-check.yaml"
       Delete "$R0\clash.pid"
-      RmDir "$R0"
-      DeleteRegValue HKCU "Software\lucky" "AppDir"
+      Delete "$R0\Country.mmdb"
+      Delete "$R0\geoip.dat"
+      Delete "$R0\geosite.dat"
+      Delete "$R0\wintun.dll"
+      RMDir "$R0"
     ${EndIf}
+    ; Custom app dir pointer itself.
+    DeleteRegKey HKCU "Software\lucky"
   ${EndIf}
 
-  ${GetOptions} $CMDLINE "/P" $R0
-  IfErrors +2 0
+  ${If} $UninstallPassive == 1
     SetAutoClose true
+  ${EndIf}
 SectionEnd
 
 Function RestorePreviousInstallLocation
