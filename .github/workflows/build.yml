@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 0,8,16 * * *"
-# One build at a time; a running build is never cancelled.
 concurrency:
   group: build
   cancel-in-progress: false
@@ -24,7 +23,6 @@ jobs:
           node-version: "20"
       - run: npm install -g pnpm@9
       - run: pnpm install
-      # Update manifest first; only a stable update builds below.
       - name: Monitor mihomo stable version
         id: monitor
         shell: pwsh
