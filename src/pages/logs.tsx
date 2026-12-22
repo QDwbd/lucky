@@ -80,8 +80,6 @@ export default function LogPage() {
         <Paper
           sx={{
             borderRadius: 7,
-            boxShadow: "none",
-            backgroundColor: "transparent", // 透明背景
           }}
         >
           <Select
@@ -107,9 +105,7 @@ export default function LogPage() {
         <Paper
           sx={{
             borderRadius: 7,
-            boxShadow: "none",
             width: "100%",
-            backgroundColor: "transparent", // 透明背景
           }}
         >
           <TextField

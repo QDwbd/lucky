@@ -30,9 +30,7 @@ export default function RulesPage() {
       >
         <Paper
           sx={{
-            borderRadius: 4,
-            boxShadow: "none",
-            backgroundColor: "transparent", // 透明背景
+            borderRadius: 7,
           }}
         >
           <TextField

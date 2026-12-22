@@ -187,8 +187,6 @@ export default function ConnectionsPage() {
         sx={{
           padding: 2,
           mb: 2,
-          backgroundColor: "transparent",
-          boxShadow: "none",
         }}
         className={classNames(styles.TopPanelPaper)}
       >
@@ -209,8 +207,6 @@ export default function ConnectionsPage() {
 
       <Paper
         sx={{
-          boxShadow: "none",
-          backgroundColor: "transparent",
           height: "calc(100% - 56px - 16px)",
           // 下面这句如果你表格内部有背景色，需要同时调整表格组件的背景为透明
         }}

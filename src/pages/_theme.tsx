@@ -1,25 +1,23 @@
 // default theme setting
+// colors follow LuckyForAndroid: purple accent, flat background,
+// glass cards (see use-custom-theme.ts)
 export const defaultTheme = {
-  primary_color: "#7c3aed",
-  secondary_color: "#06b6d4",
-  primary_text: "#17152f",
-  secondary_text: "#5e5a78",
-  info_color: "#0ea5e9",
-  error_color: "#f43f5e",
-  warning_color: "#f97316",
-  success_color: "#10b981",
+  primary_color: "#6c4cf1",
+  secondary_color: "#9d7bff",
+  primary_text: "#1c1c1e",
+  secondary_text: "#6b6b70",
+  info_color: "#0a84ff",
+  error_color: "#ff3b30",
+  warning_color: "#ff9500",
+  success_color: "#34c759",
   font_family: `"Roboto", "Helvetica", "Arial", sans-serif, "Color Emoji Flags"," Color Emoji"`,
 };
 
 // dark mode
 export const defaultDarkTheme = {
   ...defaultTheme,
-  primary_color: "#a78bfa",
-  secondary_color: "#22d3ee",
-  primary_text: "#f6f3ff",
-  secondary_text: "#c9c3e6",
-  info_color: "#38bdf8",
-  error_color: "#fb7185",
-  warning_color: "#fb923c",
-  success_color: "#34d399",
+  primary_color: "#8b6ff5",
+  secondary_color: "#b79cff",
+  primary_text: "#ffffff",
+  secondary_text: "#aeaeb2",
 };

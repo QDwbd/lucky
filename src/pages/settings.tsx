@@ -21,46 +21,19 @@ export default function SettingPage() {
     <BasePage title={t("Settings")}>
       <Grid container spacing={{ xs: 2, lg: 3 }}>
         <Grid item xs={12} md={6}>
-          <Paper
-            sx={{
-              borderRadius: 1,
-              boxShadow: "none",
-              backgroundColor: "transparent",
-              backgroundImage: "none",
-              backdropFilter: "none",
-              border: "none",
-            }}
-          >
+          <Paper sx={{ height: "100%", py: 1 }}>
             <SettingClash onError={onError} />
           </Paper>
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Paper
-            sx={{
-              borderRadius: 1,
-              boxShadow: "none",
-              backgroundColor: "transparent",
-              backgroundImage: "none",
-              backdropFilter: "none",
-              border: "none",
-            }}
-          >
+          <Paper sx={{ height: "100%", py: 1 }}>
             <SettingSystem onError={onError} />
           </Paper>
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Paper
-            sx={{
-              borderRadius: 1,
-              boxShadow: "none",
-              backgroundColor: "transparent",
-              backgroundImage: "none",
-              backdropFilter: "none",
-              border: "none",
-            }}
-          >
+          <Paper sx={{ height: "100%", py: 1 }}>
             <SettingVerge onError={onError} />
           </Paper>
         </Grid>

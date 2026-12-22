@@ -37,8 +37,6 @@ export const ProxyRender = (props: RenderProps) => {
     return (
       <Paper
         sx={{
-          backgroundColor: "transparent", // 透明背景
-          boxShadow: "none", // 去掉阴影
           borderRadius: 7,
           marginTop: 2,
           marginBottom: 2,
@@ -88,6 +86,8 @@ export const ProxyRender = (props: RenderProps) => {
         sx={{
           backgroundColor: "transparent",
           boxShadow: "none",
+          border: "none",
+          backdropFilter: "none",
           borderTopLeftRadius: "28px",
           borderTopRightRadius: "28px",
           borderBottomLeftRadius: "0",
@@ -121,6 +121,8 @@ export const ProxyRender = (props: RenderProps) => {
         sx={{
           backgroundColor: "transparent",
           boxShadow: "none",
+          border: "none",
+          backdropFilter: "none",
           borderRadius: "0",
         }}
       >
@@ -162,6 +164,8 @@ export const ProxyRender = (props: RenderProps) => {
         sx={{
           backgroundColor: "transparent",
           boxShadow: "none",
+          border: "none",
+          backdropFilter: "none",
           borderRadius: "0",
         }}
       >
@@ -198,6 +202,8 @@ export const ProxyRender = (props: RenderProps) => {
         sx={{
           backgroundColor: "transparent",
           boxShadow: "none",
+          border: "none",
+          backdropFilter: "none",
           borderTopLeftRadius: "0",
           borderTopRightRadius: "0",
           borderBottomLeftRadius: "28px",

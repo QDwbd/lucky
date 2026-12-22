@@ -1,3 +1,9 @@
+.layout.MuiPaper-root {
+  border: none;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+
 .layout {
   position: relative;
   box-sizing: border-box;
@@ -21,15 +27,8 @@
     pointer-events: none;
   }
 
-  /* colorful glow overlay for a nicer glassmorphism feel */
   &__overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-      radial-gradient(circle at 12% 0%, var(--layout-accent), transparent 38%),
-      radial-gradient(circle at 88% 100%, var(--layout-glow), transparent 42%);
-    pointer-events: none;
+    display: none;
   }
 
   /* unified top bar (sidebar + content are merged) */
@@ -122,8 +121,8 @@
       gap: 6px;
       min-width: 0;
       padding: 8px 6px;
-      border-radius: 0;
-      color: var(--text-secondary);
+      border-radius: 999px;
+      color: #8e8e93;
       transition: all 0.2s ease;
 
       .nav-item__icon {
@@ -154,9 +153,9 @@
 
       &.Mui-selected,
       &.Mui-selected:hover {
-        background: color-mix(in srgb, var(--primary-main) 22%, transparent);
+        background: color-mix(in srgb, var(--primary-main) 16%, transparent);
         color: var(--primary-main);
-        box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-main) 28%, transparent);
+        box-shadow: none;
       }
     }
   }
@@ -189,13 +188,15 @@
   align-items: center;
   gap: 10px;
   padding: 5px 12px;
-  background: rgb(255 255 255 / 16%);
-  border: 1px solid var(--border-color);
+  background: var(--glass-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(20px);
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgb(255 255 255 / 26%);
+    background: color-mix(in srgb, var(--primary-main) 12%, transparent);
   }
 
   .traffic__graph {

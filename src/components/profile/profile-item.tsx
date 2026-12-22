@@ -218,9 +218,6 @@ export const ProfileItem = (props: Props) => {
           setAnchorEl(event.currentTarget);
           event.preventDefault();
         }}
-        sx={{
-          borderRadius: 4,
-        }}
       >
         {activating && (
           <Box
@@ -256,6 +253,8 @@ export const ProfileItem = (props: Props) => {
               left: "-28px",
               backgroundColor: "transparent",
               boxShadow: "none",
+              border: "none",
+              backdropFilter: "none",
             }}
             {...attributes}
             {...listeners}

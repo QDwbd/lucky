@@ -47,16 +47,7 @@ export default function RulesProvider(props: RulesProviderProps) {
   });
 
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        backgroundColor: "transparent",
-        backgroundImage: "none",
-        border: "none",
-        boxShadow: "none",
-        backdropFilter: "none",
-      }}
-    >
+    <Card>
       <CardContent
         style={{
           position: "relative",
