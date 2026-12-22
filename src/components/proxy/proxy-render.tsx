@@ -55,6 +55,24 @@ export const ProxyRender = (props: RenderProps) => {
             },
           }}
         >
+          {group!.icon && (
+            <Box
+              component="img"
+              src={group!.icon}
+              alt=""
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+              sx={{
+                width: 28,
+                height: 28,
+                mr: 1.5,
+                borderRadius: 1,
+                objectFit: "contain",
+                flexShrink: 0,
+              }}
+            />
+          )}
           <ListItemText
             primary={group!.name}
             secondary={

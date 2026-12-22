@@ -32,6 +32,7 @@ interface IProxyItem {
   }[];
   all?: string[];
   now?: string;
+  icon?: string;
   provider?: string; // 记录是否来自provider
 }
 
