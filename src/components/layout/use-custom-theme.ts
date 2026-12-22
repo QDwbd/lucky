@@ -58,7 +58,7 @@ export const useCustomTheme = () => {
 
     // LuckyForAndroid glass values
     const glassCard =
-      mode === "light" ? "rgba(255, 255, 255, 0.35)" : "rgba(40, 40, 48, 0.25)";
+      mode === "light" ? "rgba(255, 255, 255, 0.2)" : "rgba(40, 40, 48, 0.15)";
     const glassBorder =
       mode === "light" ? "rgba(0, 0, 0, 0.15)" : "rgba(255, 255, 255, 0.24)";
     const background = mode === "light" ? "#fafafa" : "#121212";
