@@ -71,12 +71,12 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
 
     const unlisteners = [
-      listen("verge://refresh-clash-config", async () => {
-        // the clash info may be updated
+      listen("verge://refresh-lucky-config", async () => {
+        // the lucky info may be updated
         await getAxios(true);
         mutate("getProxies");
         mutate("getVersion");
-        mutate("getClashConfig");
+        mutate("getLuckyConfig");
         mutate("getProviders");
       }),
 
@@ -90,7 +90,7 @@ export default function App() {
           case "set_config::ok":
             useNotification({
               title: i18next.t("Success"),
-              body: "Refresh Clash Config",
+              body: "Refresh Lucky Config",
               type: NotificationType.Success,
             });
             break;

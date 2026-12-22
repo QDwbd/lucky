@@ -197,7 +197,7 @@ export default function ProfilePage() {
       runActivate();
       useNotification({
         title: t("Success"),
-        body: "Refresh Clash Config",
+        body: "Refresh Lucky Config",
         type: NotificationType.Success,
       });
     } catch (err: any) {
@@ -218,7 +218,7 @@ export default function ProfilePage() {
       mutateLogs();
       useNotification({
         title: t("Success"),
-        body: "Refresh Clash Config",
+        body: "Refresh Lucky Config",
         type: NotificationType.Success,
       });
     } catch (err: any) {

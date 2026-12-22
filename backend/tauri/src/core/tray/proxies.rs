@@ -1,7 +1,7 @@
 use crate::{
     config::{Config, PrfItem, PrfSelected},
     core::{
-        clash::proxies::{Proxies, ProxiesGuard, ProxiesGuardExt},
+        lucky::proxies::{Proxies, ProxiesGuard, ProxiesGuardExt},
         handle::Handle,
     },
 };
@@ -139,7 +139,7 @@ pub async fn proxies_updated_receiver() {
     let (mut rx, mut tray_proxies_holder) = {
         let guard = ProxiesGuard::global().read();
         let proxies = guard.inner().to_owned();
-        let mode = crate::utils::config::get_current_clash_mode();
+        let mode = crate::utils::config::get_current_lucky_mode();
         (
             guard.get_receiver(),
             to_tray_proxies(mode.as_str(), &proxies),
@@ -157,13 +157,13 @@ pub async fn proxies_updated_receiver() {
                 Handle::mutate_proxies();
                 {
                     let is_tray_selector_enabled =
-                        Config::verge().latest().clash_tray_selector.unwrap_or(true);
+                        Config::verge().latest().lucky_tray_selector.unwrap_or(true);
                     if !is_tray_selector_enabled {
                         continue;
                     }
                 }
                 // Do diff check
-                let mode = crate::utils::config::get_current_clash_mode();
+                let mode = crate::utils::config::get_current_lucky_mode();
                 let current_tray_proxies =
                     to_tray_proxies(mode.as_str(), ProxiesGuard::global().read().inner());
 
@@ -203,7 +203,7 @@ pub fn setup_proxies() {
 
 mod platform_impl {
     use super::{ProxySelectAction, TrayProxyItem};
-    use crate::core::{clash::proxies::ProxiesGuard, handle::Handle};
+    use crate::core::{lucky::proxies::ProxiesGuard, handle::Handle};
     use base64::{engine::general_purpose::STANDARD as base64_standard, Engine as _};
     use tauri::{CustomMenuItem, SystemTrayMenu, SystemTrayMenuItem, SystemTraySubmenu};
     use tracing::warn;
@@ -253,7 +253,7 @@ mod platform_impl {
         let mut menu = menu.to_owned();
         let is_tray_selector_enabled = crate::config::Config::verge()
             .latest()
-            .clash_tray_selector
+            .lucky_tray_selector
             .unwrap_or(true);
         if !is_tray_selector_enabled {
             return menu;
@@ -261,7 +261,7 @@ mod platform_impl {
         // TODO: support submenu
         menu = menu.add_native_item(SystemTrayMenuItem::Separator);
         let proxies = ProxiesGuard::global().read().inner().to_owned();
-        let mode = crate::utils::config::get_current_clash_mode();
+        let mode = crate::utils::config::get_current_lucky_mode();
         let tray_proxies = super::to_tray_proxies(mode.as_str(), &proxies);
         generate_selectors(&menu, &tray_proxies)
     }

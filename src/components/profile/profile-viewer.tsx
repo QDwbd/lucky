@@ -313,7 +313,7 @@ export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
               control={control}
               render={({ field }) => (
                 <StyledBox>
-                  <InputLabel>{t("Use Clash Proxy")}</InputLabel>
+                  <InputLabel>{t("Use Lucky Proxy")}</InputLabel>
                   <MDYSwitch checked={field.value} {...field} color="primary" />
                 </StyledBox>
               )}

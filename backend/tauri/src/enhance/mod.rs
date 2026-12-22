@@ -19,7 +19,7 @@ type ResultLog = Vec<(String, String)>;
 /// 当前 profile 读失败直接报错，不拿空配置冒充正常（chain/script 失败仍只记日志）
 pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
     // config.yaml 的配置
-    let clash_config = { Config::clash().latest().0.clone() };
+    let lucky_config = { Config::lucky().latest().0.clone() };
 
     let (enable_tun, enable_builtin, enable_filter) = {
         let verge = Config::verge();
@@ -27,7 +27,7 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         (
             verge.enable_tun_mode.unwrap_or(false),
             verge.enable_builtin_enhanced.unwrap_or(true),
-            verge.enable_clash_fields.unwrap_or(true),
+            verge.enable_lucky_fields.unwrap_or(true),
         )
     };
 
@@ -97,7 +97,7 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
     });
 
     // 合并默认的config
-    clash_config
+    lucky_config
         .iter()
         // only guarded fields should be overwritten
         .filter(|(k, _)| HANDLE_FIELDS.contains(&k.as_str().unwrap_or_default()))
@@ -110,7 +110,7 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
             config.insert(key.to_owned(), value.clone());
         });
 
-    let clash_fields = use_clash_fields();
+    let lucky_fields = use_lucky_fields();
 
     // 内建脚本最后跑
     if enable_builtin {
@@ -120,7 +120,7 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
             if let ChainType::Script(script) = item.data {
                 match use_script(script, config.to_owned()) {
                     Ok((res_config, _)) => {
-                        config = use_filter(res_config, &clash_fields, enable_filter);
+                        config = use_filter(res_config, &lucky_fields, enable_filter);
                     }
                     Err(err) => {
                         log::error!(target: "app", "builtin script error `{err}`");
@@ -130,12 +130,12 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         });
     }
 
-    config = use_filter(config, &clash_fields, enable_filter);
+    config = use_filter(config, &lucky_fields, enable_filter);
     config = use_tun(config, enable_tun);
     config = use_sort(config, enable_filter);
 
     let mut exists_set = HashSet::new();
-    exists_set.extend(exists_keys.into_iter().filter(|s| clash_fields.contains(s)));
+    exists_set.extend(exists_keys.into_iter().filter(|s| lucky_fields.contains(s)));
     exists_keys = exists_set.into_iter().collect();
 
     Ok((config, exists_keys, result_map))

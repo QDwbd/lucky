@@ -53,8 +53,8 @@ impl Tray {
                 t!("tray.more.menu"),
                 SystemTrayMenu::new()
                     .add_item(CustomMenuItem::new(
-                        "restart_clash",
-                        t!("tray.more.restart_clash"),
+                        "restart_lucky",
+                        t!("tray.more.restart_lucky"),
                     ))
                     .add_item(CustomMenuItem::new(
                         "restart_app",
@@ -79,7 +79,7 @@ impl Tray {
 
     #[instrument(skip(app_handle))]
     pub fn update_part(app_handle: &AppHandle) -> Result<()> {
-        let mode = crate::utils::config::get_current_clash_mode();
+        let mode = crate::utils::config::get_current_lucky_mode();
 
         let tray = app_handle.tray_handle();
 
@@ -134,19 +134,19 @@ impl Tray {
             SystemTrayEvent::MenuItemClick { id, .. } => match id.as_str() {
                 mode @ ("rule_mode" | "global_mode" | "direct_mode" | "script_mode") => {
                     let mode = &mode[0..mode.len() - 5];
-                    feat::change_clash_mode(mode.into());
+                    feat::change_lucky_mode(mode.into());
                 }
 
                 "open_window" => resolve::create_window(app_handle),
                 "system_proxy" => feat::toggle_system_proxy(),
                 "tun_mode" => feat::toggle_tun_mode(),
-                "copy_env_sh" => feat::copy_clash_env("sh"),
-                "copy_env_cmd" => feat::copy_clash_env("cmd"),
-                "copy_env_ps" => feat::copy_clash_env("ps"),
+                "copy_env_sh" => feat::copy_lucky_env("sh"),
+                "copy_env_cmd" => feat::copy_lucky_env("cmd"),
+                "copy_env_ps" => feat::copy_lucky_env("ps"),
                 "open_app_dir" => crate::log_err!(cmds::open_app_dir()),
                 "open_core_dir" => crate::log_err!(cmds::open_core_dir()),
                 "open_logs_dir" => crate::log_err!(cmds::open_logs_dir()),
-                "restart_clash" => feat::restart_clash_core(),
+                "restart_lucky" => feat::restart_lucky_core(),
                 "restart_app" => utils::help::restart_application(app_handle),
                 "quit" => {
                     utils::help::quit_application(app_handle);

@@ -1,4 +1,4 @@
-pub mod clash;
+pub mod lucky;
 pub mod commands;
 pub mod handle;
 pub mod hotkey;
@@ -10,4 +10,4 @@ pub mod tray;
 pub mod updater;
 pub mod win_service;
 pub mod win_uwp;
-pub use self::clash::core::*;
+pub use self::lucky::core::*;

@@ -1,6 +1,6 @@
 //! Some config file template
 /// template for new a profile item
-pub const ITEM_LOCAL: &str = "# Profile Template for clash verge
+pub const ITEM_LOCAL: &str = "# Profile Template for lucky verge
 
 proxies:
 
@@ -10,7 +10,7 @@ rules:
 ";
 
 /// enhanced profile
-pub const ITEM_MERGE: &str = "# Merge Template for clash verge
+pub const ITEM_MERGE: &str = "# Merge Template for lucky verge
 # The `Merge` format used to enhance profile
 
 prepend-rules:

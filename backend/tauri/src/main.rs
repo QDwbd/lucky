@@ -157,15 +157,15 @@ fn main() -> std::io::Result<()> {
             cmds::open_web_url,
             cmds::open_core_dir,
             cmds::restart_sidecar,
-            // clash
-            cmds::get_clash_info,
-            cmds::get_clash_logs,
-            cmds::patch_clash_config,
-            cmds::change_clash_core,
+            // lucky
+            cmds::get_lucky_info,
+            cmds::get_lucky_logs,
+            cmds::patch_lucky_config,
+            cmds::change_lucky_core,
             cmds::get_runtime_yaml,
             cmds::get_runtime_exists,
             cmds::get_runtime_logs,
-            cmds::clash_api_get_proxy_delay,
+            cmds::lucky_api_get_proxy_delay,
             cmds::uwp::invoke_uwp_tool,
             // updater
             cmds::fetch_latest_core_versions,

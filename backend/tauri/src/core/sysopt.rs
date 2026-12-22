@@ -41,7 +41,7 @@ impl Sysopt {
         let port = Config::verge()
             .latest()
             .verge_mixed_port
-            .unwrap_or(Config::clash().data().get_mixed_port());
+            .unwrap_or(Config::lucky().data().get_mixed_port());
 
         let (enable, bypass) = {
             let verge = Config::verge();
@@ -115,7 +115,7 @@ impl Sysopt {
         sysproxy.port = Config::verge()
             .latest()
             .verge_mixed_port
-            .unwrap_or(Config::clash().data().get_mixed_port());
+            .unwrap_or(Config::lucky().data().get_mixed_port());
 
         // 设置成功了才更新记录，失败别把状态弄丢
         sysproxy.set_system_proxy()?;
@@ -278,7 +278,7 @@ impl Sysopt {
                         verge.system_proxy_bypass.clone(),
                         verge
                             .verge_mixed_port
-                            .unwrap_or(Config::clash().data().get_mixed_port()),
+                            .unwrap_or(Config::lucky().data().get_mixed_port()),
                     )
                 };
                 if enable && guard {

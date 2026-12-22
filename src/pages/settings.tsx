@@ -1,5 +1,5 @@
 import { BasePage } from "@/components/base";
-import SettingClash from "@/components/setting/setting-clash";
+import SettingLucky from "@/components/setting/setting-lucky";
 import SettingSystem from "@/components/setting/setting-system";
 import SettingVerge from "@/components/setting/setting-verge";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
@@ -22,7 +22,7 @@ export default function SettingPage() {
       <Grid container spacing={{ xs: 2, lg: 3 }}>
         <Grid item xs={12} md={6}>
           <Paper sx={{ height: "100%", py: 1 }}>
-            <SettingClash onError={onError} />
+            <SettingLucky onError={onError} />
           </Paper>
         </Grid>
 

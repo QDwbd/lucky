@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { getClashInfo } from "./cmds";
+import { getLuckyInfo } from "./cmds";
 
 let axiosIns: AxiosInstance = null!;
 let axiosSeq = 0;
@@ -14,7 +14,7 @@ export const getAxios = async (force: boolean = false) => {
   let secret = "";
 
   try {
-    const info = await getClashInfo();
+    const info = await getLuckyInfo();
 
     if (info?.server) {
       server = info.server;
@@ -48,7 +48,7 @@ export const getVersion = async () => {
 };
 
 /// Get current base configs
-export const getClashConfig = async () => {
+export const getLuckyConfig = async () => {
   const instance = await getAxios();
   return instance.get("/configs") as Promise<IConfigData>;
 };

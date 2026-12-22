@@ -5,10 +5,10 @@ import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import {
   closeAllConnections,
-  getClashConfig,
+  getLuckyConfig,
   updateConfigs,
 } from "@/services/api";
-import { patchClashConfig } from "@/services/cmds";
+import { patchLuckyConfig } from "@/services/cmds";
 import { Box, Button, ButtonGroup } from "@mui/material";
 import { useLockFn } from "ahooks";
 import { useEffect, useMemo } from "react";
@@ -18,24 +18,24 @@ import useSWR from "swr";
 export default function ProxyPage() {
   const { t } = useTranslation();
 
-  const { data: clashConfig, mutate: mutateClash } = useSWR(
-    "getClashConfig",
-    getClashConfig,
+  const { data: luckyConfig, mutate: mutateLucky } = useSWR(
+    "getLuckyConfig",
+    getLuckyConfig,
   );
 
   const { verge } = useVerge();
 
   const modeList = useMemo(() => {
     if (
-      verge?.clash_core === "mihomo" ||
-      verge?.clash_core === "mihomo-alpha"
+      verge?.lucky_core === "mihomo" ||
+      verge?.lucky_core === "mihomo-alpha"
     ) {
       return ["rule", "global", "direct"];
     }
     return ["rule", "global", "direct", "script"];
-  }, [verge?.clash_core]);
+  }, [verge?.lucky_core]);
 
-  const curMode = clashConfig?.mode?.toLowerCase();
+  const curMode = luckyConfig?.mode?.toLowerCase();
 
   const onChangeMode = useLockFn(async (mode: string) => {
     try {
@@ -43,7 +43,7 @@ export default function ProxyPage() {
       if (mode !== curMode && verge?.auto_close_connection) {
         closeAllConnections().catch(() => {});
       }
-      await patchClashConfig({ mode });
+      await patchLuckyConfig({ mode });
     } catch (err: any) {
       useNotification({
         title: t("Error"),
@@ -52,7 +52,7 @@ export default function ProxyPage() {
       });
     } finally {
       // core may already have changed even if persisting failed
-      mutateClash();
+      mutateLucky();
     }
   });
 

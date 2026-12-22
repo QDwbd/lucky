@@ -11,7 +11,7 @@ pub const APP_NAME: &str = "lucky";
 #[cfg(feature = "verge-dev")]
 pub const APP_NAME: &str = "lucky-dev";
 
-static CLASH_CONFIG: &str = "config.yaml";
+static LUCKY_CONFIG: &str = "config.yaml";
 static VERGE_CONFIG: &str = "verge.yaml";
 static PROFILE_YAML: &str = "profiles.yaml";
 static STORAGE_DB: &str = "storage";
@@ -109,8 +109,8 @@ pub fn app_logs_dir() -> Result<PathBuf> {
     Ok(app_home_dir()?.join("logs"))
 }
 
-pub fn clash_path() -> Result<PathBuf> {
-    Ok(app_home_dir()?.join(CLASH_CONFIG))
+pub fn lucky_path() -> Result<PathBuf> {
+    Ok(app_home_dir()?.join(LUCKY_CONFIG))
 }
 
 pub fn verge_path() -> Result<PathBuf> {
@@ -125,7 +125,7 @@ pub fn storage_path() -> Result<PathBuf> {
     Ok(app_home_dir()?.join(STORAGE_DB))
 }
 
-pub fn clash_pid_path() -> Result<PathBuf> {
+pub fn lucky_pid_path() -> Result<PathBuf> {
     Ok(app_home_dir()?.join("clash.pid"))
 }
 

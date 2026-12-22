@@ -1,4 +1,4 @@
-import { useClashInfo } from "@/hooks/use-clash";
+import { useLuckyInfo } from "@/hooks/use-lucky";
 import { useVerge } from "@/hooks/use-verge";
 import { useVisibility } from "@/hooks/use-visibility";
 import { useWebsocket } from "@/hooks/use-websocket";
@@ -15,7 +15,7 @@ import { useLogSetup } from "./use-log-setup";
 
 // setup the traffic
 export const LayoutTraffic = () => {
-  const { clashInfo } = useClashInfo();
+  const { luckyInfo } = useLuckyInfo();
   const { verge } = useVerge();
 
   // whether hide traffic graph
@@ -35,8 +35,8 @@ export const LayoutTraffic = () => {
     setTraffic(data);
   });
 
-  const server = clashInfo?.server;
-  const secret = clashInfo?.secret || "";
+  const server = luckyInfo?.server;
+  const secret = luckyInfo?.secret || "";
 
   useEffect(() => {
     if (!server || !pageVisible) return;
@@ -48,7 +48,7 @@ export const LayoutTraffic = () => {
 
   /* --------- meta memory information --------- */
   const isMetaCore =
-    verge?.clash_core === "mihomo" || verge?.clash_core === "mihomo-alpha";
+    verge?.lucky_core === "mihomo" || verge?.lucky_core === "mihomo-alpha";
   const displayMemory = isMetaCore && (verge?.enable_memory_usage ?? true);
 
   const memoryWs = useWebsocket(

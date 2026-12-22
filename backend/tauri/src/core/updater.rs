@@ -1,7 +1,7 @@
 use std::{io::Cursor, path::Path, sync::OnceLock};
 
 use super::CoreManager;
-use crate::config::lucky::ClashCore;
+use crate::config::lucky::LuckyCore;
 use anyhow::{anyhow, Result};
 use flate2::read::GzDecoder;
 use log::{debug, warn};
@@ -145,10 +145,10 @@ impl Updater {
         Ok(version)
     }
 
-    pub async fn update_core(&self, core_type: &ClashCore) -> Result<()> {
+    pub async fn update_core(&self, core_type: &LuckyCore) -> Result<()> {
         let current_core = crate::config::Config::verge()
             .latest()
-            .clash_core
+            .lucky_core
             .clone()
             .unwrap_or_default();
         let tmp_dir = tempdir()?;
@@ -212,19 +212,19 @@ impl Updater {
         Ok(())
     }
 
-    async fn download_core(&self, core_type: &ClashCore, tmp_dir: &TempDir) -> Result<String> {
+    async fn download_core(&self, core_type: &LuckyCore, tmp_dir: &TempDir) -> Result<String> {
         let arch = get_arch()?;
         debug!("download core: {} in arch {}", core_type, arch);
         // 版本号先校验格式再拼包名/地址；没先 fetch_latest 时版本号为空，在这里明确报错
         let (version, tag) = match core_type {
-            ClashCore::Mihomo => {
+            LuckyCore::Mihomo => {
                 let version = &self.latest.mihomo;
                 if !valid_stable_version(version) {
                     anyhow::bail!("fetch latest versions first");
                 }
                 (version.clone(), version.clone())
             }
-            ClashCore::MihomoAlpha => {
+            LuckyCore::MihomoAlpha => {
                 let version = &self.latest.mihomo_alpha;
                 if !valid_alpha_version(version) {
                     anyhow::bail!("fetch latest versions first");
@@ -317,7 +317,7 @@ async fn copy_core_file(
 }
 
 fn decompress_and_set_permission(
-    core_type: &ClashCore,
+    core_type: &LuckyCore,
     tmp_path: &Path,
     fname: &str,
 ) -> Result<()> {
@@ -346,7 +346,7 @@ fn decompress_and_set_permission(
                 let file_name = file.name();
                 debug!("Filename: {}", file_name);
                 // TODO: 在 enum 做点魔法
-                if file_name.contains("mihomo") || file_name.contains("clash") {
+                if file_name.contains("mihomo") || file_name.contains("lucky") {
                     debug!("extract file: {}", file_name);
                     debug!("extract file size: {}", file.size());
                     if file.size() > MAX_CORE_SIZE {

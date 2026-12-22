@@ -1,5 +1,5 @@
 import { BaseDialog, DialogRef } from "@/components/base";
-import { useClashInfo } from "@/hooks/use-clash";
+import { useLuckyInfo } from "@/hooks/use-lucky";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import {
@@ -19,30 +19,30 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const { clashInfo, patchInfo } = useClashInfo();
+  const { luckyInfo, patchInfo } = useLuckyInfo();
   const { verge, patchVerge } = useVerge();
-  const [controller, setController] = useState(clashInfo?.server || "");
+  const [controller, setController] = useState(luckyInfo?.server || "");
   // snapshot at open: displayed server vs original bind (may be 0.0.0.0:port)
   const [opened, setOpened] = useState<{ server: string; bind: string } | null>(
     null,
   );
-  const [secret, setSecret] = useState(clashInfo?.secret || "");
+  const [secret, setSecret] = useState(luckyInfo?.secret || "");
   const [portStrategy, setPortStrategy] = useState(
-    verge?.clash_strategy?.external_controller_port_strategy ||
+    verge?.lucky_strategy?.external_controller_port_strategy ||
       "allow_fallback",
   );
 
   useImperativeHandle(ref, () => ({
     open: () => {
       setOpen(true);
-      setController(clashInfo?.server || "");
+      setController(luckyInfo?.server || "");
       setOpened({
-        server: clashInfo?.server || "",
-        bind: clashInfo?.bind || "",
+        server: luckyInfo?.server || "",
+        bind: luckyInfo?.bind || "",
       });
-      setSecret(clashInfo?.secret || "");
+      setSecret(luckyInfo?.secret || "");
       setPortStrategy(
-        verge?.clash_strategy?.external_controller_port_strategy ||
+        verge?.lucky_strategy?.external_controller_port_strategy ||
           "allow_fallback",
       );
     },
@@ -60,7 +60,7 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
     try {
       setLoading(true);
       await patchVerge({
-        clash_strategy: { external_controller_port_strategy: portStrategy },
+        lucky_strategy: { external_controller_port_strategy: portStrategy },
       });
       // the dialog shows 127.0.0.1 for a 0.0.0.0/[::] bind; saving that
       // back would drop the LAN bind, so restore the original bind host
@@ -78,7 +78,7 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
       await patchInfo({ "external-controller": externalController, secret });
       useNotification({
         title: t("Success"),
-        body: t("Change Clash Config successfully!"),
+        body: t("Change Lucky Config successfully!"),
         type: NotificationType.Success,
       });
       setOpen(false);
@@ -96,7 +96,7 @@ export const ControllerViewer = forwardRef<DialogRef>((props, ref) => {
   return (
     <BaseDialog
       open={open}
-      title={t("Clash External Controll")}
+      title={t("Lucky External Controll")}
       contentSx={{ width: 400 }}
       okBtn={t("Save")}
       cancelBtn={t("Cancel")}

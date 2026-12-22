@@ -184,7 +184,7 @@ impl PrfItem {
             let port = Config::verge()
                 .latest()
                 .verge_mixed_port
-                .unwrap_or(Config::clash().data().get_mixed_port());
+                .unwrap_or(Config::lucky().data().get_mixed_port());
 
             let proxy_scheme = format!("http://127.0.0.1:{port}");
 

@@ -32,7 +32,7 @@ pub fn is_portable() -> CmdResult<bool> {
 #[tauri::command]
 pub async fn enhance_profiles() -> CmdResult {
     wrap_err!(CoreManager::global().update_config().await)?;
-    handle::Handle::refresh_clash();
+    handle::Handle::refresh_lucky();
     Ok(())
 }
 
@@ -70,7 +70,7 @@ pub async fn delete_profile(index: String) -> CmdResult {
     ProfilesJobGuard::global().lock().refresh();
     if should_update {
         wrap_err!(CoreManager::global().update_config().await)?;
-        handle::Handle::refresh_clash();
+        handle::Handle::refresh_lucky();
     }
 
     Ok(())
@@ -87,7 +87,7 @@ pub async fn patch_profiles_config(profiles: IProfiles) -> CmdResult {
 
     match CoreManager::global().update_config().await {
         Ok(_) => {
-            handle::Handle::refresh_clash();
+            handle::Handle::refresh_lucky();
             Config::profiles().apply();
             wrap_err!(Config::profiles().data().save_file())?;
             Ok(())
@@ -147,8 +147,8 @@ pub fn save_profile_file(index: String, file_data: Option<String>) -> CmdResult 
 }
 
 #[tauri::command]
-pub fn get_clash_info() -> CmdResult<ClashInfo> {
-    Ok(Config::clash().latest().get_client_info())
+pub fn get_lucky_info() -> CmdResult<LuckyInfo> {
+    Ok(Config::lucky().latest().get_client_info())
 }
 
 #[tauri::command]
@@ -174,8 +174,8 @@ pub fn get_runtime_logs() -> CmdResult<HashMap<String, Vec<(String, String)>>> {
 }
 
 #[tauri::command]
-pub async fn patch_clash_config(payload: Mapping) -> CmdResult {
-    wrap_err!(feat::patch_clash(payload).await)?;
+pub async fn patch_lucky_config(payload: Mapping) -> CmdResult {
+    wrap_err!(feat::patch_lucky(payload).await)?;
     feat::update_proxies_buff(None);
     Ok(())
 }
@@ -191,8 +191,8 @@ pub async fn patch_verge_config(payload: IVerge) -> CmdResult {
 }
 
 #[tauri::command]
-pub async fn change_clash_core(clash_core: Option<lucky::ClashCore>) -> CmdResult {
-    wrap_err!(CoreManager::global().change_core(clash_core).await)
+pub async fn change_lucky_core(lucky_core: Option<lucky::LuckyCore>) -> CmdResult {
+    wrap_err!(CoreManager::global().change_core(lucky_core).await)
 }
 
 /// restart the sidecar
@@ -218,7 +218,7 @@ pub fn get_sys_proxy() -> CmdResult<Mapping> {
 }
 
 #[tauri::command]
-pub fn get_clash_logs() -> CmdResult<VecDeque<String>> {
+pub fn get_lucky_logs() -> CmdResult<VecDeque<String>> {
     Ok(logger::Logger::global().get_log())
 }
 
@@ -270,7 +270,7 @@ pub async fn fetch_latest_core_versions() -> CmdResult<ManifestVersionLatest> {
 }
 
 #[tauri::command]
-pub async fn get_core_version(core_type: lucky::ClashCore) -> CmdResult<String> {
+pub async fn get_core_version(core_type: lucky::LuckyCore) -> CmdResult<String> {
     match tokio::task::spawn_blocking(move || resolve::resolve_core_version(&core_type)).await {
         Ok(Ok(version)) => Ok(version),
         Ok(Err(err)) => Err(format!("{err}")),
@@ -353,7 +353,7 @@ pub async fn collect_logs() -> CmdResult {
 }
 
 #[tauri::command]
-pub async fn update_core(core_type: lucky::ClashCore) -> CmdResult {
+pub async fn update_core(core_type: lucky::LuckyCore) -> CmdResult {
     // 用写锁，免得两个更新并发互相覆盖
     wrap_err!(
         updater::Updater::global()
@@ -365,19 +365,19 @@ pub async fn update_core(core_type: lucky::ClashCore) -> CmdResult {
 }
 
 #[tauri::command]
-pub async fn clash_api_get_proxy_delay(
+pub async fn lucky_api_get_proxy_delay(
     name: String,
     url: Option<String>,
-) -> CmdResult<clash::api::DelayRes> {
-    match clash::api::get_proxy_delay(name, url).await {
+) -> CmdResult<lucky::api::DelayRes> {
+    match lucky::api::get_proxy_delay(name, url).await {
         Ok(res) => Ok(res),
         Err(err) => Err(err.to_string()),
     }
 }
 
 #[tauri::command]
-pub async fn get_proxies() -> CmdResult<crate::core::clash::proxies::Proxies> {
-    use crate::core::clash::proxies::{ProxiesGuard, ProxiesGuardExt};
+pub async fn get_proxies() -> CmdResult<crate::core::lucky::proxies::Proxies> {
+    use crate::core::lucky::proxies::{ProxiesGuard, ProxiesGuardExt};
     {
         let guard = ProxiesGuard::global().read();
         if guard.is_updated() {
@@ -395,14 +395,14 @@ pub async fn get_proxies() -> CmdResult<crate::core::clash::proxies::Proxies> {
 
 #[tauri::command]
 pub async fn select_proxy(group: String, name: String) -> CmdResult<()> {
-    use crate::core::clash::proxies::{ProxiesGuard, ProxiesGuardExt};
+    use crate::core::lucky::proxies::{ProxiesGuard, ProxiesGuardExt};
     wrap_err!(ProxiesGuard::global().select_proxy(&group, &name).await)?;
     Ok(())
 }
 
 #[tauri::command]
 pub async fn update_proxy_provider(name: String) -> CmdResult<()> {
-    use crate::core::clash::{
+    use crate::core::lucky::{
         api,
         proxies::{ProxiesGuard, ProxiesGuardExt},
     };

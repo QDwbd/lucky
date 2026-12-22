@@ -24,7 +24,7 @@ export default function ProvidersPage() {
     error: rulesProvidersError,
     isLoading: rulesProvidersLoading,
     mutate: mutateRulesProviders,
-  } = useSWR("getClashProvidersRules", getRulesProviders);
+  } = useSWR("getLuckyProvidersRules", getRulesProviders);
 
   const [updating, setUpdating] = useState(false);
   const onUpdateAll = useLockFn(async () => {

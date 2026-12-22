@@ -1,5 +1,5 @@
 use crate::{
-    config::{lucky::ClashCore, Config},
+    config::{lucky::LuckyCore, Config},
     utils::dirs,
 };
 use anyhow::{bail, Context, Result};
@@ -120,7 +120,7 @@ pub async fn check_service() -> Result<JsonResponse> {
     Ok(response)
 }
 
-/// start the clash by service
+/// start the lucky by service
 pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
     let status = check_service().await?;
 
@@ -129,11 +129,11 @@ pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
         sleep(Duration::from_secs(1)).await;
     }
 
-    let clash_core = { Config::verge().latest().clash_core.clone() };
-    let clash_core = clash_core.unwrap_or(ClashCore::Mihomo);
+    let lucky_core = { Config::verge().latest().lucky_core.clone() };
+    let lucky_core = lucky_core.unwrap_or(LuckyCore::Mihomo);
 
-    let clash_bin = format!("{clash_core}.exe");
-    let bin_path = current_exe()?.with_file_name(clash_bin);
+    let lucky_bin = format!("{lucky_core}.exe");
+    let bin_path = current_exe()?.with_file_name(lucky_bin);
     let bin_path = dirs::path_to_str(&bin_path)?;
 
     let config_dir = dirs::app_home_dir()?;
@@ -146,7 +146,7 @@ pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
 
     let mut map = HashMap::new();
     // TODO: confirm the backend service logic
-    let core_type = clash_core.to_string();
+    let core_type = lucky_core.to_string();
     map.insert("core_type", core_type.as_str());
     map.insert("bin_path", bin_path);
     map.insert("config_dir", config_dir);
@@ -173,7 +173,7 @@ pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
     Ok(())
 }
 
-/// stop the clash by service
+/// stop the lucky by service
 pub(super) async fn stop_core_by_service() -> Result<()> {
     let url = format!("{SERVICE_URL}/stop_clash");
     let res = reqwest::ClientBuilder::new()

@@ -8,7 +8,7 @@ use crate::{
     config::*,
     core::*,
     log_err,
-    utils::{self, help::get_clash_external_port, resolve},
+    utils::{self, help::get_lucky_external_port, resolve},
 };
 use anyhow::{bail, Result};
 use serde_yaml::{Mapping, Value};
@@ -26,12 +26,12 @@ pub fn toggle_dashboard() {
     }
 }
 
-// 重启clash
-pub fn restart_clash_core() {
+// 重启lucky
+pub fn restart_lucky_core() {
     tauri::async_runtime::spawn(async {
         match CoreManager::global().run_core().await {
             Ok(_) => {
-                handle::Handle::refresh_clash();
+                handle::Handle::refresh_lucky();
                 handle::Handle::notice_message("set_config::ok", "ok");
             }
             Err(err) => {
@@ -43,20 +43,20 @@ pub fn restart_clash_core() {
 }
 
 // 切换模式 rule/global/direct/script mode
-pub fn change_clash_mode(mode: String) {
+pub fn change_lucky_mode(mode: String) {
     let mut mapping = Mapping::new();
     mapping.insert(Value::from("mode"), mode.clone().into());
     let (tx, rx) = tokio::sync::oneshot::channel();
     tauri::async_runtime::spawn(async move {
-        log::debug!(target: "app", "change clash mode to {mode}");
+        log::debug!(target: "app", "change lucky mode to {mode}");
 
-        match clash::api::patch_configs(&mapping).await {
+        match lucky::api::patch_configs(&mapping).await {
             Ok(_) => {
                 // 更新配置
-                Config::clash().data().patch_config(mapping);
+                Config::lucky().data().patch_config(mapping);
 
-                if Config::clash().data().save_config().is_ok() {
-                    handle::Handle::refresh_clash();
+                if Config::lucky().data().save_config().is_ok() {
+                    handle::Handle::refresh_lucky();
                     // 切模式后托盘分组会变（global 组出现/消失），要整表刷新
                     log_err!(handle::Handle::update_systray());
                 }
@@ -64,7 +64,7 @@ pub fn change_clash_mode(mode: String) {
             Err(err) => log::error!(target: "app", "{err}"),
         }
         if tx.send(()).is_err() {
-            log::error!(target: "app::change_clash_mode", "failed to send tx");
+            log::error!(target: "app::change_lucky_mode", "failed to send tx");
         }
     });
 
@@ -168,8 +168,8 @@ pub fn disable_tun_mode() {
     });
 }
 
-/// 修改clash的配置
-pub async fn patch_clash(patch: Mapping) -> Result<()> {
+/// 修改lucky的配置
+pub async fn patch_lucky(patch: Mapping) -> Result<()> {
     let _guard = crate::config::patch_lock().lock().await;
 
     // 先校验前端传的值，非法就直接报错，别把 draft 弄脏
@@ -200,7 +200,7 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
         }
     }
 
-    Config::clash().draft().patch_config(patch.clone());
+    Config::lucky().draft().patch_config(patch.clone());
 
     let res = {
         let mixed_port = patch.get("mixed-port");
@@ -210,12 +210,12 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
                 != Config::verge()
                     .latest()
                     .verge_mixed_port
-                    .unwrap_or(Config::clash().data().get_mixed_port());
+                    .unwrap_or(Config::lucky().data().get_mixed_port());
             // 检查端口占用
             if changed {
                 if let Some(port) = mixed_port.unwrap().as_u64() {
                     if !port_scanner::local_port_available(port as u16) {
-                        Config::clash().discard();
+                        Config::lucky().discard();
                         bail!("port already in use");
                     }
                 }
@@ -229,10 +229,10 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
         {
             // 和 server 地址比（0.0.0.0 不能和 client 的 127.0.0.1 比，永远判改动）；
             // 先归一化，localhost:9090 和 127.0.0.1:9090 算同一个
-            let current = IClashTemp::guard_server_ctrl(&Config::clash().data().0);
+            let current = ILuckyTemp::guard_server_ctrl(&Config::lucky().data().0);
             let mut map = Mapping::new();
             map.insert("external-controller".into(), external_controller.into());
-            let normalized = IClashTemp::guard_server_ctrl(&map);
+            let normalized = ILuckyTemp::guard_server_ctrl(&map);
             if normalized != current {
                 let port = normalized
                     .rsplit_once(':')
@@ -246,7 +246,7 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
                     let strategy = Config::verge()
                         .latest()
                         .get_external_controller_port_strategy();
-                    get_clash_external_port(&strategy, port)?; // Do a check
+                    get_lucky_external_port(&strategy, port)?; // Do a check
                 }
             }
         }
@@ -258,7 +258,7 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
         {
             Config::generate()?;
             CoreManager::global().run_core().await?;
-            handle::Handle::refresh_clash();
+            handle::Handle::refresh_lucky();
         }
 
         // 更新系统代理
@@ -277,12 +277,12 @@ pub async fn patch_clash(patch: Mapping) -> Result<()> {
     };
     match res {
         Ok(()) => {
-            Config::clash().apply();
-            Config::clash().data().save_config()?;
+            Config::lucky().apply();
+            Config::lucky().data().save_config()?;
             Ok(())
         }
         Err(err) => {
-            Config::clash().discard();
+            Config::lucky().discard();
             Err(err)
         }
     }
@@ -300,7 +300,7 @@ pub async fn patch_verge(patch: IVerge) -> Result<()> {
     let language = patch.language;
     let log_level = patch.app_log_level;
     let log_max_files = patch.max_log_files;
-    let enable_tray_selector = patch.clash_tray_selector;
+    let enable_tray_selector = patch.lucky_tray_selector;
 
     let res = || async move {
         #[cfg(target_os = "windows")]
@@ -432,7 +432,7 @@ pub async fn update_profile(uid: String, option: Option<PrfOption>) -> Result<()
 async fn update_core_config() -> Result<()> {
     match CoreManager::global().update_config().await {
         Ok(_) => {
-            handle::Handle::refresh_clash();
+            handle::Handle::refresh_lucky();
             handle::Handle::notice_message("set_config::ok", "ok");
             Ok(())
         }
@@ -444,7 +444,7 @@ async fn update_core_config() -> Result<()> {
 }
 
 /// copy env variable
-pub fn copy_clash_env(option: &str) {
+pub fn copy_lucky_env(option: &str) {
     let port = { Config::verge().latest().verge_mixed_port.unwrap_or(7890) };
     let http_proxy = format!("http://127.0.0.1:{}", port);
     let socks5_proxy = format!("socks5://127.0.0.1:{}", port);
@@ -460,25 +460,25 @@ pub fn copy_clash_env(option: &str) {
         "sh" => clipboard.write_text(sh),
         "cmd" => clipboard.write_text(cmd),
         "ps" => clipboard.write_text(ps),
-        _ => log::error!(target: "app", "copy_clash_env: Invalid option! {option}"),
+        _ => log::error!(target: "app", "copy_lucky_env: Invalid option! {option}"),
     }
 }
 
 pub fn update_proxies_buff(rx: Option<tokio::sync::oneshot::Receiver<()>>) {
-    use crate::core::clash::proxies::{ProxiesGuard, ProxiesGuardExt};
+    use crate::core::lucky::proxies::{ProxiesGuard, ProxiesGuardExt};
 
     tauri::async_runtime::spawn(async move {
         if let Some(rx) = rx {
             if let Err(e) = rx.await {
-                log::error!(target: "app::clash::proxies", "update proxies buff by rx failed: {e}");
+                log::error!(target: "app::lucky::proxies", "update proxies buff by rx failed: {e}");
             }
         }
         match ProxiesGuard::global().update().await {
             Ok(_) => {
-                log::debug!(target: "app::clash::proxies", "update proxies buff success");
+                log::debug!(target: "app::lucky::proxies", "update proxies buff success");
             }
             Err(e) => {
-                log::error!(target: "app::clash::proxies", "update proxies buff failed: {e}");
+                log::error!(target: "app::lucky::proxies", "update proxies buff failed: {e}");
             }
         }
     });

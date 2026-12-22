@@ -2,21 +2,21 @@ use crate::utils::{dirs, help};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-mod clash_strategy;
+mod lucky_strategy;
 pub mod logging;
 
-pub use self::clash_strategy::{ClashStrategy, ExternalControllerPortStrategy};
+pub use self::lucky_strategy::{LuckyStrategy, ExternalControllerPortStrategy};
 pub use logging::LoggingLevel;
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
-pub enum ClashCore {
-    #[serde(rename = "mihomo", alias = "clash-meta")]
+pub enum LuckyCore {
+    #[serde(rename = "mihomo", alias = "lucky-meta")]
     Mihomo,
     #[serde(rename = "mihomo-alpha")]
     MihomoAlpha,
 }
 
-impl Default for ClashCore {
+impl Default for LuckyCore {
     fn default() -> Self {
         match cfg!(feature = "default-meta") {
             false => Self::MihomoAlpha,
@@ -25,20 +25,20 @@ impl Default for ClashCore {
     }
 }
 
-impl From<ClashCore> for String {
-    fn from(core: ClashCore) -> Self {
+impl From<LuckyCore> for String {
+    fn from(core: LuckyCore) -> Self {
         match core {
-            ClashCore::Mihomo => "mihomo".into(),
-            ClashCore::MihomoAlpha => "mihomo-alpha".into(),
+            LuckyCore::Mihomo => "mihomo".into(),
+            LuckyCore::MihomoAlpha => "mihomo-alpha".into(),
         }
     }
 }
 
-impl std::fmt::Display for ClashCore {
+impl std::fmt::Display for LuckyCore {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ClashCore::Mihomo => write!(f, "mihomo"),
-            ClashCore::MihomoAlpha => write!(f, "mihomo-alpha"),
+            LuckyCore::Mihomo => write!(f, "mihomo"),
+            LuckyCore::MihomoAlpha => write!(f, "mihomo-alpha"),
         }
     }
 }
@@ -56,13 +56,13 @@ pub struct IVerge {
     /// enable traffic graph default is true
     pub traffic_graph: Option<bool>,
 
-    /// show memory info (only for Clash Meta)
+    /// show memory info (only for Lucky Meta)
     pub enable_memory_usage: Option<bool>,
 
     /// page transition animation, default is `slide`
     pub page_transition_animation: Option<String>,
 
-    /// clash tun mode
+    /// lucky tun mode
     pub enable_tun_mode: Option<bool>,
 
     /// windows service mode
@@ -93,9 +93,10 @@ pub struct IVerge {
     /// web ui list
     pub web_ui_list: Option<Vec<String>>,
 
-    /// clash core path
+    /// lucky core path
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub clash_core: Option<ClashCore>,
+    #[serde(alias = "clash_core")]
+    pub lucky_core: Option<LuckyCore>,
 
     /// hotkey map
     /// format: {func},{key}
@@ -108,7 +109,8 @@ pub struct IVerge {
     pub default_latency_test: Option<String>,
 
     /// 支持关闭字段过滤，避免meta的新字段都被过滤掉，默认为真
-    pub enable_clash_fields: Option<bool>,
+    #[serde(alias = "enable_clash_fields")]
+    pub enable_lucky_fields: Option<bool>,
 
     /// 是否使用内部的脚本支持，默认为真
     pub enable_builtin_enhanced: Option<bool>,
@@ -133,14 +135,16 @@ pub struct IVerge {
     /// 是否启用随机端口
     pub enable_random_port: Option<bool>,
 
-    /// verge mixed port 用于覆盖 clash 的 mixed port
+    /// verge mixed port 用于覆盖 lucky 的 mixed port
     pub verge_mixed_port: Option<u16>,
 
-    /// Clash 相关策略
-    pub clash_strategy: Option<ClashStrategy>,
+    /// Lucky 相关策略
+    #[serde(alias = "clash_strategy")]
+    pub lucky_strategy: Option<LuckyStrategy>,
 
     /// 是否启用代理托盘选择
-    pub clash_tray_selector: Option<bool>,
+    #[serde(alias = "clash_tray_selector")]
+    pub lucky_tray_selector: Option<bool>,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize)]
@@ -203,7 +207,7 @@ impl IVerge {
 
     pub fn template() -> Self {
         Self {
-            clash_core: Some(ClashCore::default()),
+            lucky_core: Some(LuckyCore::default()),
             language: {
                 let locale = crate::utils::help::get_system_locale();
                 Some(crate::utils::help::mapping_to_i18n_key(&locale).into())
@@ -220,10 +224,10 @@ impl IVerge {
             proxy_guard_duration: Some(30),
             auto_close_connection: Some(true),
             enable_builtin_enhanced: Some(true),
-            enable_clash_fields: Some(true),
+            enable_lucky_fields: Some(true),
             page_transition_animation: Some("slide".into()),
             max_log_files: Some(7), // 7 days
-            clash_tray_selector: Some(true),
+            lucky_tray_selector: Some(true),
             ..Self::default()
         }
     }
@@ -263,18 +267,18 @@ impl IVerge {
 
         patch!(theme_setting);
         patch!(web_ui_list);
-        patch!(clash_core);
+        patch!(lucky_core);
         patch!(hotkeys);
 
         patch!(auto_close_connection);
         patch!(default_latency_test);
         patch!(enable_builtin_enhanced);
         patch!(proxy_layout_column);
-        patch!(enable_clash_fields);
+        patch!(enable_lucky_fields);
 
         patch!(max_log_files);
         patch!(window_size_state);
-        patch!(clash_strategy);
-        patch!(clash_tray_selector);
+        patch!(lucky_strategy);
+        patch!(lucky_tray_selector);
     }
 }

@@ -37,11 +37,11 @@ pub fn init_config() -> Result<()> {
         }
     }));
 
-    crate::log_err!(dirs::clash_path().map(|path| {
+    crate::log_err!(dirs::lucky_path().map(|path| {
         if !path.exists() {
             help::save_yaml(
                 &path,
-                &IClashTemp::template().0,
+                &ILuckyTemp::template().0,
                 Some("# lucky"),
             )?;
         }

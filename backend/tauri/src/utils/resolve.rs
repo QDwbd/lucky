@@ -1,6 +1,6 @@
 use crate::{
     config::{
-        lucky::{ClashCore, WindowState},
+        lucky::{LuckyCore, WindowState},
         Config, IVerge,
     },
     core::{
@@ -30,7 +30,7 @@ pub fn find_unused_port() -> Result<u16> {
             let port = Config::verge()
                 .latest()
                 .verge_mixed_port
-                .unwrap_or(Config::clash().data().get_mixed_port());
+                .unwrap_or(Config::lucky().data().get_mixed_port());
             log::warn!(target: "app", "use default port: {}", port);
             Ok(port)
         }
@@ -50,14 +50,14 @@ pub fn resolve_setup(app: &mut App) {
     let mut port = Config::verge()
         .latest()
         .verge_mixed_port
-        .unwrap_or(Config::clash().data().get_mixed_port());
+        .unwrap_or(Config::lucky().data().get_mixed_port());
 
     if enable_random_port {
         port = find_unused_port().unwrap_or(
             Config::verge()
                 .latest()
                 .verge_mixed_port
-                .unwrap_or(Config::clash().data().get_mixed_port()),
+                .unwrap_or(Config::lucky().data().get_mixed_port()),
         );
     }
 
@@ -68,8 +68,8 @@ pub fn resolve_setup(app: &mut App) {
     let _ = Config::verge().data().save_file();
     let mut mapping = Mapping::new();
     mapping.insert("mixed-port".into(), port.into());
-    Config::clash().data().patch_config(mapping);
-    let _ = Config::clash().data().save_config();
+    Config::lucky().data().patch_config(mapping);
+    let _ = Config::lucky().data().save_config();
 
     // 启动核心
     log::trace!("init config");
@@ -306,11 +306,11 @@ pub fn save_window_state(app_handle: &AppHandle, save_to_file: bool) -> Result<(
 
 /// resolve core version
 // TODO: use enum instead
-pub fn resolve_core_version(core_type: &ClashCore) -> Result<String> {
+pub fn resolve_core_version(core_type: &LuckyCore) -> Result<String> {
     let core = core_type.clone().to_string();
     log::debug!(target: "app", "check config in `{core}`");
     let cmd = match core_type {
-        ClashCore::Mihomo | ClashCore::MihomoAlpha => {
+        LuckyCore::Mihomo | LuckyCore::MihomoAlpha => {
             Command::new_sidecar(core)?.args(["-v"])
         }
     };

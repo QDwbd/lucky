@@ -14,7 +14,7 @@ pub struct IProfiles {
     /// same as PrfConfig.chain
     pub chain: Option<Vec<String>>,
 
-    /// record valid fields for clash
+    /// record valid fields for lucky
     pub valid: Option<Vec<String>>,
 
     /// profile list

@@ -58,7 +58,7 @@ pub const OTHERS_FIELDS: [&str; 32] = [
     "global-client-fingerprint", // meta
 ];
 
-pub fn use_clash_fields() -> Vec<String> {
+pub fn use_lucky_fields() -> Vec<String> {
     DEFAULT_FIELDS
         .into_iter()
         .chain(HANDLE_FIELDS)

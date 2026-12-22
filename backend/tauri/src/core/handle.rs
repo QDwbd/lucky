@@ -31,9 +31,9 @@ impl Handle {
             .and_then(|a| a.get_window("main"))
     }
 
-    pub fn refresh_clash() {
+    pub fn refresh_lucky() {
         if let Some(window) = Self::global().get_window() {
-            log_err!(window.emit("verge://refresh-clash-config", "yes"));
+            log_err!(window.emit("verge://refresh-lucky-config", "yes"));
         }
     }
 

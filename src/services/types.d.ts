@@ -1,5 +1,5 @@
 /**
- * Some interface for clash api
+ * Some interface for lucky api
  */
 interface IConfigData {
   port: number;
@@ -92,8 +92,8 @@ interface IConnections {
  * Some interface for command
  */
 
-interface IClashInfo {
-  port?: number; // clash mixed port
+interface ILuckyInfo {
+  port?: number; // lucky mixed port
   server?: string; // external-controller client address (0.0.0.0 shown as 127.0.0.1)
   bind?: string; // original external-controller bind, e.g. 0.0.0.0:8080
   secret?: string;
@@ -137,7 +137,7 @@ interface IProfilesConfig {
 interface IVergeConfig {
   app_log_level?: "trace" | "debug" | "info" | "warn" | "error" | string;
   language?: string;
-  clash_core?: "mihomo" | "mihomo-alpha";
+  lucky_core?: "mihomo" | "mihomo-alpha";
   traffic_graph?: boolean;
   enable_memory_usage?: boolean;
   page_transition_animation?: keyof typeof import("@/components/layout/page-transition").pageTransitionVariants;
@@ -171,12 +171,12 @@ interface IVergeConfig {
   max_log_files?: number;
   auto_close_connection?: boolean;
   default_latency_test?: string;
-  enable_clash_fields?: boolean;
+  enable_lucky_fields?: boolean;
   enable_builtin_enhanced?: boolean;
   proxy_layout_column?: number;
-  clash_tray_selector?: boolean;
+  lucky_tray_selector?: boolean;
 
-  clash_strategy?: {
+  lucky_strategy?: {
     external_controller_port_strategy: "fixed" | "random" | "allow_fallback";
   };
 }

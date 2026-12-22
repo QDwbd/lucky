@@ -1,8 +1,8 @@
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
-import { getClashLogs } from "@/services/cmds";
-import { useClashInfo } from "@/hooks/use-clash";
+import { getLuckyLogs } from "@/services/cmds";
+import { useLuckyInfo } from "@/hooks/use-lucky";
 import { atomEnableLog, atomLogData } from "@/services/states";
 import { useWebsocket } from "@/hooks/use-websocket";
 
@@ -10,7 +10,7 @@ const MAX_LOG_NUM = 1000;
 
 // setup the log websocket
 export const useLogSetup = () => {
-  const { clashInfo } = useClashInfo();
+  const { luckyInfo } = useLuckyInfo();
 
   const enableLog = useRecoilValue(atomEnableLog);
   const setLogData = useSetRecoilState(atomLogData);
@@ -24,8 +24,8 @@ export const useLogSetup = () => {
     });
   });
 
-  const server = clashInfo?.server;
-  const secret = clashInfo?.secret || "";
+  const server = luckyInfo?.server;
+  const secret = luckyInfo?.secret || "";
 
   useEffect(() => {
     if (!enableLog || !server) return;
@@ -38,7 +38,7 @@ export const useLogSetup = () => {
         connect(`ws://${server}/logs?token=${encodeURIComponent(secret)}`);
       }
     };
-    getClashLogs()
+    getLuckyLogs()
       .then((logs) => {
         if (!cancelled) setLogData(logs);
         start();

@@ -57,7 +57,7 @@ consola.debug(colorize`arch {yellow ${arch}}`);
 consola.debug(colorize`sidecar-host {yellow ${SIDECAR_HOST}}`);
 
 if (platform !== "win32" || arch !== "x64") {
-  throw new Error(`clash meta unsupported platform "${platform}-${arch}"`);
+  throw new Error(`lucky meta unsupported platform "${platform}-${arch}"`);
 }
 
 interface BinInfo {

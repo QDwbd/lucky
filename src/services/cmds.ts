@@ -4,10 +4,10 @@ import dayjs from "dayjs";
 import { t } from "i18next";
 import type { ManifestVersion } from "~/scripts/generate-latest-version";
 import type { IProxies } from "./api";
-export async function getClashLogs() {
+export async function getLuckyLogs() {
   const regex = /time="(.+?)"\s+level=(.+?)\s+msg="(.+?)"/;
   const newRegex = /(.+?)\s+(.+?)\s+(.+)/;
-  const logs = await invoke<string[]>("get_clash_logs");
+  const logs = await invoke<string[]>("get_lucky_logs");
 
   return logs
     .map((log) => {
@@ -88,8 +88,8 @@ export async function patchProfile(
   return invoke<void>("patch_profile", { index, profile });
 }
 
-export async function getClashInfo() {
-  return invoke<IClashInfo | null>("get_clash_info");
+export async function getLuckyInfo() {
+  return invoke<ILuckyInfo | null>("get_lucky_info");
 }
 
 export async function getRuntimeYaml() {
@@ -104,8 +104,8 @@ export async function getRuntimeLogs() {
   return invoke<Record<string, [string, string][]>>("get_runtime_logs");
 }
 
-export async function patchClashConfig(payload: Partial<IConfigData>) {
-  return invoke<void>("patch_clash_config", { payload });
+export async function patchLuckyConfig(payload: Partial<IConfigData>) {
+  return invoke<void>("patch_lucky_config", { payload });
 }
 
 export async function getVergeConfig() {
@@ -124,8 +124,8 @@ export async function getSystemProxy() {
   }>("get_sys_proxy");
 }
 
-export async function changeClashCore(clashCore: string) {
-  return invoke<any>("change_clash_core", { clashCore });
+export async function changeLuckyCore(luckyCore: string) {
+  return invoke<any>("change_lucky_core", { luckyCore });
 }
 
 export async function restartSidecar() {
@@ -211,7 +211,7 @@ export async function save_window_size_state() {
 }
 
 export async function getCoreVersion(
-  coreType: Required<IVergeConfig>["clash_core"],
+  coreType: Required<IVergeConfig>["lucky_core"],
 ) {
   return invoke<string>("get_core_version", { coreType });
 }
@@ -221,7 +221,7 @@ export async function fetchLatestCoreVersions() {
 }
 
 export async function updateCore(
-  coreType: Required<IVergeConfig>["clash_core"],
+  coreType: Required<IVergeConfig>["lucky_core"],
 ) {
   return invoke<void>("update_core", { coreType });
 }
@@ -232,7 +232,7 @@ export async function collectLogs() {
 
 export async function cmdGetProxyDelay(name: string, url?: string) {
   name = encodeURIComponent(name);
-  return invoke<{ delay: number }>("clash_api_get_proxy_delay", { name, url });
+  return invoke<{ delay: number }>("lucky_api_get_proxy_delay", { name, url });
 }
 
 export async function isPortable() {

@@ -1,5 +1,5 @@
 import { BaseDialog, BaseEmpty, DialogRef } from "@/components/base";
-import { useClashInfo } from "@/hooks/use-clash";
+import { useLuckyInfo } from "@/hooks/use-lucky";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import { openWebUrl } from "@/services/cmds";
@@ -16,7 +16,7 @@ const DEFAULT_WEB_UI =
 export const WebUIViewer = forwardRef<DialogRef>((props, ref) => {
   const { t } = useTranslation();
 
-  const { clashInfo } = useClashInfo();
+  const { luckyInfo } = useLuckyInfo();
   const { verge, patchVerge, mutateVerge } = useVerge();
 
   const [open, setOpen] = useState(false);
@@ -68,19 +68,19 @@ export const WebUIViewer = forwardRef<DialogRef>((props, ref) => {
       let url = value.trim().replaceAll("%host", "127.0.0.1");
 
       if (url.includes("%port") || url.includes("%secret")) {
-        if (!clashInfo) throw new Error("failed to get clash info");
-        if (!clashInfo.server?.includes(":")) {
-          throw new Error(`failed to parse the server "${clashInfo.server}"`);
+        if (!luckyInfo) throw new Error("failed to get lucky info");
+        if (!luckyInfo.server?.includes(":")) {
+          throw new Error(`failed to parse the server "${luckyInfo.server}"`);
         }
 
-        const port = clashInfo.server
-          .slice(clashInfo.server.indexOf(":") + 1)
+        const port = luckyInfo.server
+          .slice(luckyInfo.server.indexOf(":") + 1)
           .trim();
 
         url = url.replaceAll("%port", port || "9090");
         url = url.replaceAll(
           "%secret",
-          encodeURIComponent(clashInfo.secret || ""),
+          encodeURIComponent(luckyInfo.secret || ""),
         );
       }
 

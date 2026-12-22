@@ -5,7 +5,7 @@ import {
 } from "@/components/connection/connection-detail";
 import { ConnectionItem } from "@/components/connection/connection-item";
 import { ConnectionTable } from "@/components/connection/connection-table";
-import { useClashInfo } from "@/hooks/use-clash";
+import { useLuckyInfo } from "@/hooks/use-lucky";
 import { useWebsocket } from "@/hooks/use-websocket";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { closeAllConnections } from "@/services/api";
@@ -43,7 +43,7 @@ type OrderFunc = (list: IConnectionsItem[]) => IConnectionsItem[];
 
 export default function ConnectionsPage() {
   const { t, i18n } = useTranslation();
-  const { clashInfo } = useClashInfo();
+  const { luckyInfo } = useLuckyInfo();
 
   const [filterText, setFilterText] = useState("");
   const [curOrderOpt, setOrderOpt] = useState("Default");
@@ -108,8 +108,8 @@ export default function ConnectionsPage() {
     { errorCount: 3, retryInterval: 1000 },
   );
 
-  const server = clashInfo?.server;
-  const secret = clashInfo?.secret || "";
+  const server = luckyInfo?.server;
+  const secret = luckyInfo?.secret || "";
 
   useEffect(() => {
     if (!server) return;

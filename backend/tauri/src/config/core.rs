@@ -1,4 +1,4 @@
-use super::{Draft, IClashTemp, IProfiles, IRuntime, IVerge};
+use super::{Draft, ILuckyTemp, IProfiles, IRuntime, IVerge};
 use crate::{
     enhance,
     utils::{dirs, help},
@@ -13,7 +13,7 @@ pub const CHECK_CONFIG: &str = "lucky-check.yaml";
 
 /// generate()/generate_file() 共用一把进程内锁串行执行，
 /// 免得并发 enhance 互相覆盖 runtime draft、并发写运行配置文件互相踩。
-/// 不能用 patch_lock：patch_clash/patch_verge/change_core 持有 patch_lock 时会调
+/// 不能用 patch_lock：patch_lucky/patch_verge/change_core 持有 patch_lock 时会调
 /// generate()，同一把锁会自锁死。这把锁是叶子锁，generate 内部不再取 patch_lock，
 /// 也没有 generate() 嵌套调 generate_file() 的路径（调用方都是先后顺序调用），
 /// 所以不会重入死锁。
@@ -23,7 +23,7 @@ fn generate_lock() -> &'static Mutex<()> {
 }
 
 pub struct Config {
-    clash_config: Draft<IClashTemp>,
+    lucky_config: Draft<ILuckyTemp>,
     verge_config: Draft<IVerge>,
     profiles_config: Draft<IProfiles>,
     runtime_config: Draft<IRuntime>,
@@ -34,15 +34,15 @@ impl Config {
         static CONFIG: OnceCell<Config> = OnceCell::new();
 
         CONFIG.get_or_init(|| Config {
-            clash_config: Draft::from(IClashTemp::new()),
+            lucky_config: Draft::from(ILuckyTemp::new()),
             verge_config: Draft::from(IVerge::new()),
             profiles_config: Draft::from(IProfiles::new()),
             runtime_config: Draft::from(IRuntime::new()),
         })
     }
 
-    pub fn clash() -> Draft<IClashTemp> {
-        Self::global().clash_config.clone()
+    pub fn lucky() -> Draft<ILuckyTemp> {
+        Self::global().lucky_config.clone()
     }
 
     pub fn verge() -> Draft<IVerge> {
@@ -73,11 +73,11 @@ impl Config {
             log::error!(target: "app", "{err}");
 
             let runtime_path = dirs::app_home_dir()?.join(RUNTIME_CONFIG);
-            // 如果不存在就将默认的clash文件拿过来
+            // 如果不存在就将默认的lucky文件拿过来
             if !runtime_path.exists() {
                 help::save_yaml(
                     &runtime_path,
-                    &Config::clash().latest().0,
+                    &Config::lucky().latest().0,
                     Some("# lucky Runtime"),
                 )?;
             }

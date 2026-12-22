@@ -23,9 +23,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
   const [values, setValues] = useState({
     appLogLevel: "info",
     autoCloseConnection: false,
-    enableClashFields: true,
+    enableLuckyFields: true,
     enableBuiltinEnhanced: true,
-    clashTraySelector: true,
+    luckyTraySelector: true,
     proxyLayoutColumn: 6,
     defaultLatencyTest: "",
   });
@@ -36,9 +36,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
       setValues({
         appLogLevel: verge?.app_log_level ?? "info",
         autoCloseConnection: verge?.auto_close_connection ?? false,
-        enableClashFields: verge?.enable_clash_fields ?? true,
+        enableLuckyFields: verge?.enable_lucky_fields ?? true,
         enableBuiltinEnhanced: verge?.enable_builtin_enhanced ?? true,
-        clashTraySelector: verge?.clash_tray_selector ?? true,
+        luckyTraySelector: verge?.lucky_tray_selector ?? true,
         proxyLayoutColumn: verge?.proxy_layout_column || 6,
         defaultLatencyTest: verge?.default_latency_test || "",
       });
@@ -50,13 +50,13 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
       await patchVerge({
         app_log_level: values.appLogLevel,
         auto_close_connection: values.autoCloseConnection,
-        enable_clash_fields: values.enableClashFields,
+        enable_lucky_fields: values.enableLuckyFields,
         enable_builtin_enhanced: values.enableBuiltinEnhanced,
         proxy_layout_column: values.proxyLayoutColumn,
         default_latency_test: values.defaultLatencyTest,
-        clash_tray_selector: values.clashTraySelector,
+        lucky_tray_selector: values.luckyTraySelector,
       });
-      // clash fields / builtin enhanced only take effect on regenerate;
+      // lucky fields / builtin enhanced only take effect on regenerate;
       // the settings above are already saved, so a regenerate failure
       // is reported but must not look like the save itself failed
       try {
@@ -123,12 +123,12 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
         </ListItem>
 
         <ListItem sx={{ padding: "5px 2px" }}>
-          <ListItemText primary={t("Enable Clash Fields Filter")} />
+          <ListItemText primary={t("Enable Lucky Fields Filter")} />
           <MDYSwitch
             edge="end"
-            checked={values.enableClashFields}
+            checked={values.enableLuckyFields}
             onChange={(_, c) =>
-              setValues((v) => ({ ...v, enableClashFields: c }))
+              setValues((v) => ({ ...v, enableLuckyFields: c }))
             }
           />
         </ListItem>
@@ -148,9 +148,9 @@ export const MiscViewer = forwardRef<DialogRef>((props, ref) => {
           <ListItemText primary={t("Enable Tray Proxies Selector")} />
           <MDYSwitch
             edge="end"
-            checked={values.clashTraySelector}
+            checked={values.luckyTraySelector}
             onChange={(_, c) =>
-              setValues((v) => ({ ...v, clashTraySelector: c }))
+              setValues((v) => ({ ...v, luckyTraySelector: c }))
             }
           />
         </ListItem>

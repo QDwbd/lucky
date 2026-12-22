@@ -1,4 +1,4 @@
-use super::{lucky::WindowState, IClashTemp, IProfiles, IRuntime, IVerge};
+use super::{lucky::WindowState, ILuckyTemp, IProfiles, IRuntime, IVerge};
 use parking_lot::{MappedMutexGuard, Mutex, MutexGuard};
 use std::sync::Arc;
 
@@ -77,7 +77,7 @@ impl Draft<IVerge> {
     }
 }
 
-draft_define!(IClashTemp);
+draft_define!(ILuckyTemp);
 draft_define!(IProfiles);
 draft_define!(IRuntime);
 draft_define!(IVerge);

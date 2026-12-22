@@ -150,7 +150,7 @@ pub fn mapping_to_i18n_key(locale_key: &str) -> &'static str {
     }
 }
 
-pub fn get_clash_external_port(
+pub fn get_lucky_external_port(
     strategy: &ExternalControllerPortStrategy,
     port: u16,
 ) -> anyhow::Result<u16> {
