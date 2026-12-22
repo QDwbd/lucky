@@ -493,3 +493,33 @@ pub mod service {
         wrap_err!(win_service::uninstall_service().await)
     }
 }
+
+#[tauri::command]
+pub fn mitm_start() -> CmdResult {
+    let verge = Config::verge();
+    let verge = verge.latest();
+    let settings = crate::mitm::MitmSettings {
+        whitelist: verge.mitm_whitelist.clone().unwrap_or_default(),
+        rewrites: verge.mitm_rewrites.clone().unwrap_or_default(),
+        script: verge.mitm_script.clone().unwrap_or_default(),
+        mixed_port: Config::clash().latest().get_mixed_port(),
+    };
+    drop(verge);
+    wrap_err!(crate::mitm::start(settings))
+}
+
+#[tauri::command]
+pub fn mitm_stop() -> CmdResult {
+    crate::mitm::stop();
+    Ok(())
+}
+
+#[tauri::command]
+pub fn mitm_status() -> CmdResult<bool> {
+    Ok(crate::mitm::is_running())
+}
+
+#[tauri::command]
+pub fn mitm_export_ca() -> CmdResult<String> {
+    wrap_err!(crate::mitm::export_ca())
+}

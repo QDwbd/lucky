@@ -7,6 +7,7 @@ import { useCustomTheme } from "@/components/layout/use-custom-theme";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import { getAxios } from "@/services/api";
+import { getProxies, mitmStart } from "@/services/cmds";
 import { Paper, ThemeProvider, Typography, useTheme } from "@mui/material";
 import { emit, listen } from "@tauri-apps/api/event";
 import { appWindow } from "@tauri-apps/api/window";
@@ -29,13 +30,13 @@ import styles from "./_app.module.scss";
 dayjs.extend(relativeTime);
 
 export const routes = {
+  home: "/home",
   proxies: "/proxies",
   profiles: "/profiles",
   connections: "/connections",
   rules: "/rules",
   logs: "/logs",
   settings: "/settings",
-  providers: "/providers",
 };
 
 export default function App() {
@@ -151,6 +152,44 @@ export default function App() {
     };
   }, []);
 
+  // 「自动选择」组切换节点时通知一声（30 秒轮询，第一次只记基准不通知）
+  const autoNodeRef = useRef<string | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    const check = async () => {
+      try {
+        const proxies = await getProxies();
+        const now = proxies.groups?.find((g) => g.name === "自动选择")?.now;
+        if (!now || stopped) return;
+        if (autoNodeRef.current && autoNodeRef.current !== now) {
+          useNotification({
+            title: i18next.t("Node Switched"),
+            body: `${autoNodeRef.current} → ${now}`,
+            type: NotificationType.Success,
+          });
+        }
+        autoNodeRef.current = now;
+      } catch {
+        // 内核还没起来时忽略
+      }
+    };
+    check();
+    const timer = setInterval(check, 30000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  // MITM 开关开着的话，启动时自动拉起
+  const mitmStartedRef = useRef(false);
+  useEffect(() => {
+    if (verge?.enable_mitm && !mitmStartedRef.current) {
+      mitmStartedRef.current = true;
+      mitmStart().catch(() => {});
+    }
+  }, [verge?.enable_mitm]);
+
   useEffect(() => {
     if (language) {
       dayjs.locale(language === "zh" ? "zh-cn" : language);
@@ -242,7 +281,6 @@ export default function App() {
               <div className="bar__logo">
                 <img src={logoUrl} alt="logo" draggable={false} />
               </div>
-
             </div>
 
             <nav ref={navRef} className="bar__nav" data-windrag>

@@ -174,6 +174,13 @@ interface IVergeConfig {
   enable_builtin_enhanced?: boolean;
   proxy_layout_column?: number;
   clash_tray_selector?: boolean;
+  enable_auto_group?: boolean;
+  enable_rules_import?: boolean;
+  process_rules?: string[];
+  enable_mitm?: boolean;
+  mitm_whitelist?: string[];
+  mitm_rewrites?: string[];
+  mitm_script?: string;
 
   clash_strategy?: {
     external_controller_port_strategy: "fixed" | "random" | "allow_fallback";

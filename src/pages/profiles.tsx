@@ -9,6 +9,7 @@ import {
 import { ConfigViewer } from "@/components/setting/mods/config-viewer";
 import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useProfiles } from "@/hooks/use-profiles";
+import { useVerge } from "@/hooks/use-verge";
 import { closeAllConnections } from "@/services/api";
 import {
   deleteProfile,
@@ -36,6 +37,8 @@ import {
 import {
   ClearRounded,
   ContentCopyRounded,
+  FileDownloadRounded,
+  FileUploadRounded,
   LocalFireDepartmentRounded,
   RefreshRounded,
   TextSnippetOutlined,
@@ -87,6 +90,9 @@ export default function ProfilePage() {
     "getRuntimeLogs",
     getRuntimeLogs,
   );
+
+  const { verge, patchVerge } = useVerge();
+  const backupInputRef = useRef<HTMLInputElement>(null);
 
   const chain = profiles.chain || [];
   const viewerRef = useRef<ProfileViewerRef>(null);
@@ -337,6 +343,84 @@ export default function ProfilePage() {
     }
   };
 
+  // 配置备份：verge 设置 + profiles 索引打包成 JSON 下载（含订阅链接，只本地保存）
+  const onExportBackup = () => {
+    const backup = {
+      app: "lucky",
+      version: 1,
+      exported_at: new Date().toISOString(),
+      verge: verge || {},
+      profiles,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "lucky-backup.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    useNotification({
+      title: t("Success"),
+      body: t("Backup Exported"),
+      type: NotificationType.Success,
+    });
+  };
+
+  // 导入备份：verge 设置全部恢复；订阅按链接重新导入（已有的跳过）并尽量恢复当前选中；
+  // 本地/合并/脚本配置在索引里没有文件内容，恢复不了，如实计数提示
+  const onImportBackup = async (file: File) => {
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup?.app !== "lucky" || !backup.verge || !backup.profiles) {
+        throw new Error(t("Invalid Backup File"));
+      }
+      await patchVerge(backup.verge);
+
+      const items: IProfileItem[] = backup.profiles.items || [];
+      const existingUrls = new Set(
+        (profiles.items || []).map((i) => i.url).filter(Boolean),
+      );
+      let restored = 0;
+      let skipped = 0;
+      for (const item of items) {
+        if (item.type === "remote" && item.url) {
+          if (existingUrls.has(item.url)) {
+            restored++;
+            continue;
+          }
+          try {
+            await importProfile(item.url, true);
+            restored++;
+          } catch {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      }
+
+      // 尽量恢复当前选中的订阅
+      const currentItem = items.find((i) => i.uid === backup.profiles.current);
+      if (currentItem?.url) {
+        const fresh = await getProfiles();
+        const match = fresh.items?.find((i) => i.url === currentItem.url);
+        if (match && fresh.current !== match.uid) {
+          await patchProfiles({ current: match.uid });
+          runActivate();
+        }
+      }
+      mutateProfiles();
+      useNotification({
+        title: t("Backup Imported"),
+        body: `${restored} ${t("profiles restored")}，${skipped} ${t("profiles skipped")}`,
+        type: NotificationType.Success,
+      });
+    } catch (err: any) {
+      notifyError(err);
+    }
+  };
+
   return (
     <BasePage
       title={t("Profiles")}
@@ -362,6 +446,35 @@ export default function ProfilePage() {
           >
             <TextSnippetOutlined />
           </IconButton>
+
+          <IconButton
+            size="small"
+            color="inherit"
+            title={t("Export Backup")}
+            onClick={onExportBackup}
+          >
+            <FileDownloadRounded />
+          </IconButton>
+
+          <IconButton
+            size="small"
+            color="inherit"
+            title={t("Import Backup")}
+            onClick={() => backupInputRef.current?.click()}
+          >
+            <FileUploadRounded />
+          </IconButton>
+          <input
+            ref={backupInputRef}
+            type="file"
+            accept="application/json,.json"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) onImportBackup(file);
+            }}
+          />
 
           <IconButton
             size="small"

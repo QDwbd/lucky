@@ -8,6 +8,7 @@ mod config;
 mod core;
 mod enhance;
 mod feat;
+mod mitm;
 mod utils;
 
 use crate::{
@@ -202,6 +203,10 @@ fn main() -> std::io::Result<()> {
             cmds::select_proxy,
             cmds::update_proxy_provider,
             cmds::restart_application,
+            cmds::mitm_start,
+            cmds::mitm_stop,
+            cmds::mitm_status,
+            cmds::mitm_export_ca,
         ]);
 
     let app = builder

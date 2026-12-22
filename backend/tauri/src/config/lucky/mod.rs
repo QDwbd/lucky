@@ -141,6 +141,27 @@ pub struct IVerge {
 
     /// 是否启用代理托盘选择
     pub clash_tray_selector: Option<bool>,
+
+    /// 节点自动切换「自动选择」组，默认开
+    pub enable_auto_group: Option<bool>,
+
+    /// 导入 QDwbd/rules 规则（ai/chinamax/global），默认关
+    pub enable_rules_import: Option<bool>,
+
+    /// 按进程分流，每行 "进程名.exe,DIRECT" 或 "进程名.exe,PROXY"
+    pub process_rules: Option<Vec<String>>,
+
+    /// MITM 开关（127.0.0.1:8899），默认关
+    pub enable_mitm: Option<bool>,
+
+    /// MITM 白名单域名，每行一个（子域名自动包含）
+    pub mitm_whitelist: Option<Vec<String>>,
+
+    /// MITM 响应体重写，每行 "正则 => 替换"
+    pub mitm_rewrites: Option<Vec<String>>,
+
+    /// MITM 脚本（$response.body / $done({body})）
+    pub mitm_script: Option<String>,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize)]
@@ -224,6 +245,9 @@ impl IVerge {
             page_transition_animation: Some("slide".into()),
             max_log_files: Some(7), // 7 days
             clash_tray_selector: Some(true),
+            enable_auto_group: Some(true),
+            enable_rules_import: Some(false),
+            enable_mitm: Some(false),
             ..Self::default()
         }
     }
@@ -276,5 +300,12 @@ impl IVerge {
         patch!(window_size_state);
         patch!(clash_strategy);
         patch!(clash_tray_selector);
+        patch!(enable_auto_group);
+        patch!(enable_rules_import);
+        patch!(process_rules);
+        patch!(enable_mitm);
+        patch!(mitm_whitelist);
+        patch!(mitm_rewrites);
+        patch!(mitm_script);
     }
 }

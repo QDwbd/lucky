@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
   "latest": {
-    "mihomo": "v1.19.35",
-    "mihomo_alpha": "alpha-d46a8e8"
+    "mihomo": "v1.19.34",
+    "mihomo_alpha": "alpha-9417623"
   },
   "arch_template": {
     "mihomo": {
@@ -12,5 +12,5 @@
       "windows-x86_64": "mihomo-windows-amd64-compatible-{}.zip"
     }
   },
-  "updated_at": "2026-12-22T07:24:45.617Z"
+  "updated_at": "2026-12-22T04:18:15.050Z"
 }

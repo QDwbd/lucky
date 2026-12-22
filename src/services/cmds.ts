@@ -266,3 +266,19 @@ export async function setCustomAppDir(path: string) {
 export async function restartApplication() {
   return invoke<void>("restart_application");
 }
+
+export async function mitmStart() {
+  return invoke<void>("mitm_start");
+}
+
+export async function mitmStop() {
+  return invoke<void>("mitm_stop");
+}
+
+export async function mitmStatus() {
+  return invoke<boolean>("mitm_status");
+}
+
+export async function mitmExportCa() {
+  return invoke<string>("mitm_export_ca");
+}

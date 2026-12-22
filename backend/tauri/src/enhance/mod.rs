@@ -1,4 +1,5 @@
 mod chain;
+mod features;
 mod field;
 mod merge;
 mod script;
@@ -21,13 +22,16 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
     // config.yaml 的配置
     let clash_config = { Config::clash().latest().0.clone() };
 
-    let (enable_tun, enable_builtin, enable_filter) = {
+    let (enable_tun, enable_builtin, enable_filter, enable_auto_group, enable_rules_import, process_rules) = {
         let verge = Config::verge();
         let verge = verge.latest();
         (
             verge.enable_tun_mode.unwrap_or(false),
             verge.enable_builtin_enhanced.unwrap_or(true),
             verge.enable_clash_fields.unwrap_or(true),
+            verge.enable_auto_group.unwrap_or(true),
+            verge.enable_rules_import.unwrap_or(false),
+            verge.process_rules.clone().unwrap_or_default(),
         )
     };
 
@@ -126,6 +130,12 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
     }
 
     config = use_filter(config, &clash_fields, enable_filter);
+    config = features::use_features(
+        config,
+        enable_auto_group,
+        enable_rules_import,
+        &process_rules,
+    );
     config = use_tun(config, enable_tun);
     config = use_sort(config, enable_filter);
 
