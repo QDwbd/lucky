@@ -55,6 +55,11 @@ impl IClashTemp {
         #[cfg(feature = "default-meta")]
         map.insert("tcp-concurrent".into(), true.into());
         map.insert("ipv6".into(), false.into());
+        map.insert("external-ui".into(), "ui".into());
+        map.insert(
+            "external-ui-url".into(),
+            "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip".into(),
+        );
 
         Self(map)
     }
@@ -65,6 +70,13 @@ impl IClashTemp {
 
         config.insert("mixed-port".into(), port.into());
         config.insert("external-controller".into(), ctrl.into());
+        // Web UI 面板由内核同源托管在 /ui，浏览器不拦本机 http；已有配置不覆盖
+        config
+            .entry("external-ui".into())
+            .or_insert_with(|| "ui".into());
+        config.entry("external-ui-url".into()).or_insert_with(|| {
+            "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip".into()
+        });
         config
     }
 

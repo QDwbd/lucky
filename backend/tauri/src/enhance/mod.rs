@@ -102,6 +102,11 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         // only guarded fields should be overwritten
         .filter(|(k, _)| HANDLE_FIELDS.contains(&k.as_str().unwrap_or_default()))
         .for_each(|(key, value)| {
+            // profile 自己写了 external-ui 就用 profile 的，默认托管只兜底
+            let k = key.as_str().unwrap_or_default();
+            if (k == "external-ui" || k == "external-ui-url") && config.contains_key(key) {
+                return;
+            }
             config.insert(key.to_owned(), value.clone());
         });
 

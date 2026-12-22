@@ -8,6 +8,8 @@ export const HANDLE_FIELDS = [
   "ipv6",
   "secret",
   "external-controller",
+  "external-ui",
+  "external-ui-url",
 ];
 
 export const DEFAULT_FIELDS = [
@@ -35,6 +37,7 @@ export const OTHERS_FIELDS = [
   "tproxy-port",
   "iptables",
   "external-ui",
+  "external-ui-url",
   "bind-address",
   "authentication",
   "tls", // meta

@@ -1,7 +1,7 @@
 use serde_yaml::{Mapping, Value};
 use std::collections::HashSet;
 
-pub const HANDLE_FIELDS: [&str; 9] = [
+pub const HANDLE_FIELDS: [&str; 11] = [
     "mode",
     "port",
     "socks-port",
@@ -11,6 +11,8 @@ pub const HANDLE_FIELDS: [&str; 9] = [
     "ipv6",
     "secret",
     "external-controller",
+    "external-ui",
+    "external-ui-url",
 ];
 
 pub const DEFAULT_FIELDS: [&str; 5] = [
@@ -21,7 +23,7 @@ pub const DEFAULT_FIELDS: [&str; 5] = [
     "rule-providers",
 ];
 
-pub const OTHERS_FIELDS: [&str; 31] = [
+pub const OTHERS_FIELDS: [&str; 32] = [
     "dns",
     "tun",
     "ebpf",
@@ -38,6 +40,7 @@ pub const OTHERS_FIELDS: [&str; 31] = [
     "tproxy-port",
     "iptables",
     "external-ui",
+    "external-ui-url",
     "bind-address",
     "authentication",
     "tls",                       // meta
