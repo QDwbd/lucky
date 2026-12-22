@@ -13,12 +13,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TrafficGraph, type TrafficRef } from "./traffic-graph";
 import { useLogSetup } from "./use-log-setup";
 
-// setup the traffic
 export const LayoutTraffic = () => {
   const { luckyInfo } = useLuckyInfo();
   const { verge } = useVerge();
 
-  // whether hide traffic graph
   const trafficGraph = verge?.traffic_graph ?? true;
 
   const trafficRef = useRef<TrafficRef>(null);
@@ -26,7 +24,6 @@ export const LayoutTraffic = () => {
   const [memory, setMemory] = useState({ inuse: 0 });
   const pageVisible = useVisibility();
 
-  // setup log ws during layout
   useLogSetup();
 
   const { connect, disconnect } = useWebsocket((event) => {
@@ -46,7 +43,6 @@ export const LayoutTraffic = () => {
     };
   }, [server, secret, pageVisible]);
 
-  /* --------- meta memory information --------- */
   const isMetaCore =
     verge?.lucky_core === "mihomo" || verge?.lucky_core === "mihomo-alpha";
   const displayMemory = isMetaCore && (verge?.enable_memory_usage ?? true);
@@ -83,9 +79,7 @@ export const LayoutTraffic = () => {
   ) => (
     <span title={title}>
       {icon}
-      <b style={active ? { color: "var(--primary-main)" } : undefined}>
-        {val}
-      </b>
+      <b style={active ? { color: "var(--primary-main)" } : undefined}>{val}</b>
       {unit}/s
     </span>
   );

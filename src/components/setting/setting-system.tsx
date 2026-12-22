@@ -21,11 +21,10 @@ const SettingSystem = ({ onError }: Props) => {
 
   const { verge, patchVerge } = useVerge();
 
-  // service mode
   const { data: serviceStatus } = useSWR("checkService", checkService, {
     revalidateIfStale: false,
     shouldRetryOnError: false,
-    focusThrottleInterval: 36e5, // 1 hour
+    focusThrottleInterval: 36e5,
   });
 
   const serviceRef = useRef<DialogRef>(null);

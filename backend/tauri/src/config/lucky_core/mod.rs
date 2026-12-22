@@ -48,7 +48,7 @@ impl ILuckyTemp {
         map.insert("external-controller".into(), "127.0.0.1:17650".into());
         map.insert(
             "secret".into(),
-            uuid::Uuid::new_v4().to_string().to_lowercase().into(), // generate a uuid v4 as default secret to secure the communication between lucky and the client
+            uuid::Uuid::new_v4().to_string().to_lowercase().into(),
         );
         #[cfg(feature = "default-meta")]
         map.insert("unified-delay".into(), true.into());
@@ -70,7 +70,7 @@ impl ILuckyTemp {
 
         config.insert("mixed-port".into(), port.into());
         config.insert("external-controller".into(), ctrl.into());
-        // Web UI 面板由内核同源托管在 /ui，浏览器不拦本机 http；已有配置不覆盖
+
         config
             .entry("external-ui".into())
             .or_insert_with(|| "ui".into());
@@ -114,13 +114,13 @@ impl ILuckyTemp {
         }
     }
 
-    /// 返回端口是否被改了，改了调用方要重新生成运行配置
+
     #[instrument]
     pub fn prepare_external_controller_port(&mut self) -> Result<bool> {
         let strategy = Config::verge()
             .latest()
             .get_external_controller_port_strategy();
-        // 用 server 地址（0.0.0.0 等 LAN 绑定要保留），别用 client 地址（会变成 127.0.0.1）
+
         let server = Self::guard_server_ctrl(&self.0);
         let socket = SocketAddr::from_str(&server)
             .unwrap_or_else(|_| SocketAddr::from(([127, 0, 0, 1], 9090)));
@@ -164,7 +164,7 @@ impl ILuckyTemp {
                 Some(val_str) => {
                     let val_str = val_str.trim();
 
-                    // :port 和 localhost:port 都按本机处理，保住端口别回退 9090
+
                     let val = if let Some(port) = val_str.strip_prefix(':') {
                         format!("127.0.0.1:{port}")
                     } else if let Some(port) = val_str.strip_prefix("localhost:") {
@@ -199,14 +199,14 @@ impl ILuckyTemp {
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
 pub struct LuckyInfo {
-    /// lucky core port
+
     pub port: u16,
-    /// client address of `external-controller` (unspecified bind shown as 127.0.0.1)
+
     pub server: String,
-    /// original `external-controller` bind, e.g. `0.0.0.0:8080`;
-    /// saving `server` back would silently drop the LAN bind
+
+
     pub bind: String,
-    /// lucky secret
+
     pub secret: Option<String>,
 }
 

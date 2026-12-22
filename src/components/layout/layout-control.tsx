@@ -27,9 +27,8 @@ export const LayoutControl = () => {
     }
   };
   useEffect(() => {
-    // Update the maximized state
     updateMaximized();
-    // Add a resize handler to update the maximized state
+
     const resizeHandler = debounce(updateMaximized, 1000);
     window.addEventListener("resize", resizeHandler);
     return () => {

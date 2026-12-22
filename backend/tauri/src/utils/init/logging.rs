@@ -50,7 +50,7 @@ fn get_file_appender(max_files: usize) -> Result<(NonBlocking, WorkerGuard)> {
     Ok(tracing_appender::non_blocking(file_appender))
 }
 
-/// initial instance global logger
+
 pub fn init() -> Result<()> {
     let log_dir = dirs::app_logs_dir()?;
     if !log_dir.exists() {
@@ -69,7 +69,7 @@ pub fn init() -> Result<()> {
             .from_env_lossy(),
     );
 
-    // register the logger
+
     let (appender, _guard) = get_file_appender(log_max_files)?;
     let (file_layer, file_handle) = reload::Layer::new(
         fmt::layer()
@@ -79,9 +79,9 @@ pub fn init() -> Result<()> {
             .with_file(true),
     );
 
-    // spawn a thread to handle the reload signal
+
     thread::spawn(move || {
-        let mut _guard = _guard; // just hold here to keep the file open
+        let mut _guard = _guard;
         let (sender, receiver) = mpsc::channel::<ReloadSignal>();
         {
             let mut channel = Channel::globals().lock();
@@ -120,7 +120,7 @@ pub fn init() -> Result<()> {
         }
     });
 
-    // if debug build, log to stdout and stderr with all levels
+
     #[cfg(debug_assertions)]
     let terminal_layer = fmt::Layer::new()
         .with_ansi(std::io::stdout().is_terminal())

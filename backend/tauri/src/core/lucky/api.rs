@@ -10,7 +10,7 @@ use std::{
 };
 use tracing_attributes::instrument;
 
-/// 内核 API 客户端，带超时，免得内核不响应时请求永久挂起
+
 fn client() -> Result<reqwest::Client> {
     Ok(reqwest::ClientBuilder::new()
         .no_proxy()
@@ -18,8 +18,7 @@ fn client() -> Result<reqwest::Client> {
         .build()?)
 }
 
-/// PUT /configs
-/// path 是绝对路径
+
 #[instrument]
 pub async fn put_configs(path: &str) -> Result<()> {
     let (url, headers) = lucky_client_info()?;
@@ -40,7 +39,7 @@ pub async fn put_configs(path: &str) -> Result<()> {
     }
 }
 
-/// PATCH /configs
+
 #[instrument]
 pub async fn patch_configs(config: &Mapping) -> Result<()> {
     let (url, headers) = lucky_client_info()?;
@@ -73,22 +72,22 @@ pub struct ProxyItemHistory {
 #[serde(rename_all = "camelCase")]
 pub struct ProxyItem {
     pub name: String,
-    pub r#type: String, // TODO: 考虑改成枚举
+    pub r#type: String,
     pub udp: bool,
     pub history: Vec<ProxyItemHistory>,
     pub all: Option<Vec<String>>,
-    pub now: Option<String>, // 当前选中的代理
+    pub now: Option<String>,
     pub provider: Option<String>,
-    pub alive: Option<bool>, // Mihomo Only
+    pub alive: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub xudp: Option<bool>, // Mihomo Only
+    pub xudp: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub tfo: Option<bool>, // Mihomo Only
+    pub tfo: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub icon: Option<String>, // Mihomo Only
+    pub icon: Option<String>,
     #[serde(default)]
-    pub hidden: bool, // Mihomo Only
-                             // extra: {}, // Mihomo Only
+    pub hidden: bool,
+
 }
 
 impl From<ProxyProviderItem> for ProxyItem {
@@ -127,8 +126,7 @@ impl From<ProxyProviderItem> for ProxyItem {
     }
 }
 
-/// GET /proxies
-/// 获取代理列表
+
 #[instrument]
 pub async fn get_proxies() -> Result<ProxiesRes> {
     let (url, headers) = lucky_client_info()?;
@@ -143,12 +141,7 @@ pub async fn get_proxies() -> Result<ProxiesRes> {
     Ok(response.json::<ProxiesRes>().await?)
 }
 
-/// GET /proxies/{name}
-/// 获取单个代理
-/// PUT /proxies/{group}
-/// 选择代理
-/// group: 代理分组名称
-/// name: 代理名称
+
 #[instrument]
 pub async fn update_proxy(group: &str, name: &str) -> Result<()> {
     let (url, headers) = lucky_client_info()?;
@@ -204,9 +197,9 @@ pub struct ProxyProviderItem {
     pub proxies: Vec<ProxyItem>,
     pub vehicle_type: VehicleType,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub test_url: Option<String>, // Mihomo Only
+    pub test_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub expected_status: Option<String>, // Mihomo Only
+    pub expected_status: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -216,8 +209,7 @@ pub struct ProvidersProxiesRes {
     pub providers: IndexMap<String, ProxyProviderItem>,
 }
 
-/// GET /providers/proxies
-/// 获取所有代理集合的所有代理信息
+
 #[instrument]
 pub async fn get_providers_proxies() -> Result<ProvidersProxiesRes> {
     let (url, headers) = lucky_client_info()?;
@@ -235,9 +227,7 @@ pub async fn get_providers_proxies() -> Result<ProvidersProxiesRes> {
     Ok(response.json::<ProvidersProxiesRes>().await?)
 }
 
-/// PUT /providers/proxies/:name
-/// 更新代理集合
-/// name: 代理集合名称
+
 #[instrument]
 pub async fn update_providers_proxies_group(name: &str) -> Result<()> {
     let (url, headers) = lucky_client_info()?;
@@ -261,8 +251,7 @@ pub struct DelayRes {
     delay: u64,
 }
 
-/// GET /proxies/{name}/delay
-/// 获取代理延迟
+
 #[instrument]
 pub async fn get_proxy_delay(name: String, test_url: Option<String>) -> Result<DelayRes> {
     let (url, headers) = lucky_client_info()?;
@@ -273,7 +262,7 @@ pub async fn get_proxy_delay(name: String, test_url: Option<String>) -> Result<D
         .map(|s| if s.is_empty() { default_url.into() } else { s })
         .unwrap_or(default_url.into());
 
-    // 延迟测试本身给内核 10 秒，客户端超时要比它长
+
     let client = reqwest::ClientBuilder::new()
         .no_proxy()
         .timeout(std::time::Duration::from_secs(15))
@@ -292,7 +281,7 @@ pub async fn get_proxy_delay(name: String, test_url: Option<String>) -> Result<D
     Ok(response.json::<DelayRes>().await?)
 }
 
-/// 根据lucky info获取lucky服务地址和请求头
+
 #[instrument]
 fn lucky_client_info() -> Result<(String, HeaderMap)> {
     let client = { Config::lucky().data().get_client_info() };
@@ -310,10 +299,10 @@ fn lucky_client_info() -> Result<(String, HeaderMap)> {
     Ok((server, headers))
 }
 
-/// 缩短lucky的日志
+
 #[instrument]
 pub fn parse_log(log: String) -> String {
-    // 用 get 切，中文等多字节字符切在中间也不会 panic
+
     if log.starts_with("time=") && log.len() > 33 {
         if let Some(rest) = log.get(33..) {
             return rest.to_owned();
@@ -327,8 +316,7 @@ pub fn parse_log(log: String) -> String {
     log
 }
 
-/// 缩短lucky -t的错误输出
-/// 仅适配 lucky p核 8-26、lucky meta 1.13.1
+
 #[instrument]
 pub fn parse_check_output(log: String) -> String {
     let t = log.find("time=");

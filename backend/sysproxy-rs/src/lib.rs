@@ -1,4 +1,4 @@
-//! Get/Set system proxy. Supports Windows.
+
 
 mod windows;
 
@@ -8,7 +8,7 @@ pub struct Sysproxy {
     pub host: String,
     pub port: u16,
     pub bypass: String,
-    /// 原来的 PAC 地址，关代理时要恢复，别把用户的 PAC 弄丢
+
     pub auto_config_url: Option<String>,
 }
 

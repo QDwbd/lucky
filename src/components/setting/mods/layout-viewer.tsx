@@ -70,7 +70,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_props, ref) => {
             <MDYSwitch edge="end" />
           </GuardState>
         </SettingItem>
-        {/* TODO: 将 select 单独开一个 Modal 以符合 Material Design 的设计 */}
+        {}
         <SettingItem label={t("Page Transition Animation")}>
           <Select
             value={verge?.page_transition_animation ?? "slide"}
@@ -85,7 +85,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_props, ref) => {
                   .value as keyof typeof pageTransitionVariants,
               }).catch((err) => {
                 onError(err);
-                mutateVerge(); // roll back to the saved value
+                mutateVerge();
               });
             }}
           >

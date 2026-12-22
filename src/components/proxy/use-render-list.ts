@@ -11,7 +11,6 @@ import {
 import { useWindowWidth } from "./use-window-width";
 
 export interface IRenderItem {
-  // 组 ｜ head ｜ item ｜ empty | item col | item bottom | empty-padding
   type: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   key: string;
   group?: IProxyGroupItem;
@@ -33,7 +32,6 @@ export const useRenderList = (mode: string) => {
 
   let col = Math.floor(verge?.proxy_layout_column || 6);
 
-  // 自适应
   if (col >= 6 || col <= 0) {
     if (width > 1450) col = 4;
     else if (width > 1024) col = 3;
@@ -44,8 +42,6 @@ export const useRenderList = (mode: string) => {
 
   const [headStates, setHeadState] = useHeadStateNew();
 
-  // make sure that fetch the proxies successfully (bounded retries:
-  // a config with no groups at all would otherwise loop forever)
   const retryRef = useRef({ mode, count: 0 });
   useEffect(() => {
     if (!proxiesData) return;
@@ -67,7 +63,6 @@ export const useRenderList = (mode: string) => {
   const renderList: IRenderItem[] = useMemo(() => {
     if (!proxiesData) return [];
 
-    // global 和 direct 使用展开的样式
     const useRule = mode === "rule" || mode === "script";
     const renderGroups =
       (useRule && proxiesData.groups.length
@@ -75,8 +70,6 @@ export const useRenderList = (mode: string) => {
         : [proxiesData.global!]) || [];
 
     const retList = renderGroups.flatMap((group) => {
-      // merge defaults: a stored state from an older version may
-      // be missing fields added later
       const headState = { ...DEFAULT_STATE, ...headStates[group.name] };
       const ret: IRenderItem[] = [
         { type: 0, key: group.name, group, headState },
@@ -96,7 +89,6 @@ export const useRenderList = (mode: string) => {
           ret.push({ type: 3, key: `empty-${group.name}`, group, headState });
         }
 
-        // 支持多列布局
         if (col > 1) {
           const lists = ret.concat(
             groupList(proxies, col).map((proxyCol) => ({

@@ -1,6 +1,6 @@
-/// This module is used to manage the proxies for the Tauri application.
-/// It is used to provide the unite interface between tray and frontend.
-/// TODO: add a diff algorithm to reduce the data transfer, and the rerendering of the tray menu.
+
+
+
 use super::{api, LUCKY_API_DEFAULT_BACKOFF_STRATEGY};
 use adler::adler32;
 use anyhow::Result;
@@ -17,22 +17,22 @@ use tracing_attributes::instrument;
 #[serde(rename_all = "camelCase")]
 pub struct ProxyGroupItem {
     pub name: String,
-    pub r#type: String, // TODO: 考虑改成枚举
+    pub r#type: String,
     pub udp: bool,
     pub history: Vec<api::ProxyItemHistory>,
     pub all: Vec<api::ProxyItem>,
-    pub now: Option<String>, // 当前选中的代理
+    pub now: Option<String>,
     pub provider: Option<String>,
-    pub alive: Option<bool>, // Mihomo Or Premium Only
+    pub alive: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub xudp: Option<bool>, // Mihomo Only
+    pub xudp: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub tfo: Option<bool>, // Mihomo Only
+    pub tfo: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub icon: Option<String>, // Mihomo Only
+    pub icon: Option<String>,
     #[serde(default)]
-    pub hidden: bool, // Mihomo Only
-                             // extra: {}, // Mihomo Only
+    pub hidden: bool,
+
 }
 
 impl From<api::ProxyItem> for ProxyGroupItem {
@@ -76,7 +76,7 @@ impl Proxies {
             .retry(&*LUCKY_API_DEFAULT_BACKOFF_STRATEGY)
             .await?;
         let inner_proxies = inner_proxies.proxies;
-        // 1. filter out the Http or File type provider proxies
+
         let providers_proxies: IndexMap<String, api::ProxyProviderItem> = {
             let records = providers_proxies.providers;
             records
@@ -90,7 +90,7 @@ impl Proxies {
                 .collect()
         };
 
-        // 2. mapping provider => providerProxiesItem to name => ProxyItem
+
         let mut provider_map = IndexMap::<String, api::ProxyItem>::new();
         for (provider, record) in providers_proxies.iter() {
             let name = record.name.clone();
@@ -118,13 +118,13 @@ impl Proxies {
         let direct = inner_proxies
             .get("DIRECT")
             .ok_or(anyhow::anyhow!("DIRECT is missing in /proxies"))?
-            .clone(); // It should be always exists
+            .clone();
         let reject = inner_proxies
             .get("REJECT")
             .ok_or(anyhow::anyhow!("REJECT is missing in /proxies"))?
-            .clone(); // It should be always exists
+            .clone();
 
-        // 3. generate the proxies groups
+
         let groups: Vec<ProxyGroupItem> = match global {
             Some(api::ProxyItem { all: Some(all), .. }) => {
                 let all = all.clone();
@@ -167,14 +167,14 @@ impl Proxies {
             }
         };
 
-        // 4. generate the proxies
+
         let mut proxies: Vec<api::ProxyItem> = vec![direct.clone(), reject];
         proxies.extend(inner_proxies.clone().into_values().filter(|v| {
             !matches!(v.name.as_str(), "DIRECT" | "REJECT")
                 && (v.all.is_none() || v.all.as_ref().unwrap().is_empty())
         }));
 
-        // 5. generate the global
+
         let global: Option<ProxyGroupItem> = global.map(|v| {
             let all = v.all.clone().unwrap_or_default();
             let mut item: ProxyGroupItem = v.clone().into();
@@ -203,7 +203,7 @@ impl ProxiesGuard {
     pub fn global() -> &'static Arc<RwLock<ProxiesGuard>> {
         static PROXIES: OnceLock<Arc<RwLock<ProxiesGuard>>> = OnceLock::new();
         PROXIES.get_or_init(|| {
-            let (tx, _) = broadcast::channel(5); // 默认提供 5 个消费位置，提供一定的缓冲
+            let (tx, _) = broadcast::channel(5);
             Arc::new(RwLock::new(ProxiesGuard {
                 checksum: None,
                 sender: tx,
@@ -253,7 +253,7 @@ pub trait ProxiesGuardExt {
 type ProxiesGuardSingleton = &'static Arc<RwLock<ProxiesGuard>>;
 impl ProxiesGuardExt for ProxiesGuardSingleton {
     async fn update(&self) -> Result<()> {
-        // 串行 fetch，免得先发的慢请求后回来把新数据盖掉
+
         static UPDATE_LOCK: std::sync::OnceLock<tokio::sync::Mutex<()>> =
             std::sync::OnceLock::new();
         let _guard = UPDATE_LOCK
@@ -267,7 +267,7 @@ impl ProxiesGuardExt for ProxiesGuardSingleton {
             let reader = self.read();
             if reader.checksum == Some(checksum) {
                 drop(reader);
-                // 内容没变也要刷新时间，免得每次都重新 fetch
+
                 self.write().updated_at = chrono::Utc::now().timestamp().max(0) as u64;
                 return Ok(());
             }
@@ -279,8 +279,8 @@ impl ProxiesGuardExt for ProxiesGuardSingleton {
 
     async fn select_proxy(&self, group: &str, name: &str) -> Result<()> {
         api::update_proxy(group, name).await?;
-        // 选节点已经成功，刷新列表失败别报失败（免得托盘不落盘 selected），
-        // 定时 loop 还会再刷新
+
+
         if let Err(err) = self.update().await {
             warn!(target: "lucky::proxies", "update proxies after select failed: {err}");
         }

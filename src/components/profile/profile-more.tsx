@@ -31,7 +31,6 @@ interface Props {
   onEdit: () => void;
 }
 
-// profile enhanced item
 export const ProfileMore = (props: Props) => {
   const {
     selected,

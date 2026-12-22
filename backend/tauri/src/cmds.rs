@@ -76,7 +76,7 @@ pub async fn delete_profile(index: String) -> CmdResult {
     Ok(())
 }
 
-/// 修改profiles的
+
 #[tauri::command]
 pub async fn patch_profiles_config(profiles: IProfiles) -> CmdResult {
     let _guard = crate::config::patch_lock().lock().await;
@@ -100,7 +100,7 @@ pub async fn patch_profiles_config(profiles: IProfiles) -> CmdResult {
     }
 }
 
-/// 修改某个profile item的
+
 #[tauri::command]
 pub fn patch_profile(index: String, profile: PrfItem) -> CmdResult {
     wrap_err!(Config::profiles().data().patch_item(index, profile))?;
@@ -195,13 +195,13 @@ pub async fn change_lucky_core(lucky_core: Option<crate::config::lucky::LuckyCor
     wrap_err!(CoreManager::global().change_core(lucky_core).await)
 }
 
-/// restart the sidecar
+
 #[tauri::command]
 pub async fn restart_sidecar() -> CmdResult {
     wrap_err!(CoreManager::global().run_core().await)
 }
 
-/// get the system proxy
+
 #[tauri::command]
 pub fn get_sys_proxy() -> CmdResult<Mapping> {
     let current = wrap_err!(Sysproxy::get_system_proxy())?;
@@ -264,7 +264,7 @@ pub fn save_window_size_state() -> CmdResult<()> {
 
 #[tauri::command]
 pub async fn fetch_latest_core_versions() -> CmdResult<ManifestVersionLatest> {
-    let mut updater = updater::Updater::global().write().await; // It is intended to block here
+    let mut updater = updater::Updater::global().write().await;
     wrap_err!(updater.fetch_latest().await)?;
     Ok(updater.get_latest_versions())
 }
@@ -278,7 +278,7 @@ pub async fn get_core_version(core_type: crate::config::lucky::LuckyCore) -> Cmd
     }
 }
 
-/// pick a local image file to use as the global background
+
 #[tauri::command]
 pub async fn pick_background_image() -> CmdResult<Option<String>> {
     let (tx, rx) = tokio::sync::oneshot::channel::<Option<std::path::PathBuf>>();
@@ -300,10 +300,7 @@ pub async fn pick_background_image() -> CmdResult<Option<String>> {
     }
 }
 
-/// pick a local profile file with the native dialog and read its content.
-/// returns (file name, content), or None when the user cancels.
-/// the webview file input does not open its dialog on first launch,
-/// so this must not go through the frontend.
+
 #[tauri::command]
 pub async fn pick_profile_file() -> CmdResult<Option<(String, String)>> {
     let (tx, rx) = tokio::sync::oneshot::channel::<Option<std::path::PathBuf>>();
@@ -354,7 +351,7 @@ pub async fn collect_logs() -> CmdResult {
 
 #[tauri::command]
 pub async fn update_core(core_type: crate::config::lucky::LuckyCore) -> CmdResult {
-    // 用写锁，免得两个更新并发互相覆盖
+
     wrap_err!(
         updater::Updater::global()
             .write()
@@ -420,7 +417,7 @@ pub async fn set_custom_app_dir(app_handle: tauri::AppHandle, path: String) -> C
     let path_str = path.clone();
     let path = PathBuf::from(path);
 
-    // show a dialog to ask whether to migrate the data
+
     let res =
         tauri::async_runtime::spawn_blocking(move || {
             let msg = t!("dialog.custom_app_dir_migrate", path = path_str).to_string();
@@ -428,11 +425,11 @@ pub async fn set_custom_app_dir(app_handle: tauri::AppHandle, path: String) -> C
             if migrate_dialog(&msg) {
                 let app_exe = tauri::utils::platform::current_exe()?;
                 let app_exe = dunce::canonicalize(app_exe)?.to_string_lossy().to_string();
-                // PowerShell 单引号字符串里单引号要写成两个，免得路径带 ' 时注入/报错
+
                 let app_exe = app_exe.replace('\'', "''");
                 let path_str = path_str.replace('\'', "''");
-                // 等 PowerShell 返回：用户取消 UAC 时 Start-Process 报错，
-                // 这时不能退出应用（迁移根本没发生）
+
+
                 let status = std::process::Command::new("powershell")
                     .arg("-Command")
                     .arg(

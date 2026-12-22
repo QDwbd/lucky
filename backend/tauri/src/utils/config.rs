@@ -54,8 +54,7 @@ impl LuckyReqwestProxyExt for reqwest::ClientBuilder {
         builder
     }
 
-    // 只加一个代理：优先自己的，没有再用系统的。
-    // 加两个的话 reqwest 到底走哪个不确定
+
     fn swift_set_lucky_proxy(self) -> Self {
         let proxy = get_self_proxy()
             .ok()

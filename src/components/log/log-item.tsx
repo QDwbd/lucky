@@ -53,8 +53,7 @@ const escapeHtml = (str: string) =>
 const LogItem = (props: Props) => {
   const theme = useTheme();
   const { value, index } = props;
-  // payload is untrusted (node names, domains): only ever render it
-  // escaped, or as shiki output (which escapes the text itself)
+
   const [payload, setPayload] = useState(() => escapeHtml(value.payload));
   useEffect(() => {
     let cancelled = false;

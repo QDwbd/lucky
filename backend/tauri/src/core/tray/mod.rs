@@ -21,7 +21,7 @@ impl Tray {
 
         SystemTrayMenu::new()
             .add_item(CustomMenuItem::new("open_window", t!("tray.dashboard")))
-            .setup_proxies() // Setup the proxies menu
+            .setup_proxies()
             .add_native_item(SystemTrayMenuItem::Separator)
             .add_item(CustomMenuItem::new("rule_mode", t!("tray.rule_mode")))
             .add_item(CustomMenuItem::new("global_mode", t!("tray.global_mode")))

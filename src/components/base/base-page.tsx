@@ -2,8 +2,8 @@ import React, { ReactNode } from "react";
 import { BaseErrorBoundary } from "./base-error-boundary";
 
 interface Props {
-  title?: React.ReactNode; // the page title (kept for backwards compatibility)
-  header?: React.ReactNode; // something behind title
+  title?: React.ReactNode;
+  header?: React.ReactNode;
   contentStyle?: React.CSSProperties;
   sectionStyle?: React.CSSProperties;
   children?: ReactNode;

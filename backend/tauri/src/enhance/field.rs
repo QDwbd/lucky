@@ -43,19 +43,19 @@ pub const OTHERS_FIELDS: [&str; 32] = [
     "external-ui-url",
     "bind-address",
     "authentication",
-    "tls",                       // meta
-    "sniffer",                   // meta
-    "geox-url",                  // meta
-    "listeners",                 // meta
-    "sub-rules",                 // meta
-    "geodata-mode",              // meta
-    "unified-delay",             // meta
-    "tcp-concurrent",            // meta
-    "enable-process",            // meta
-    "find-process-mode",         // meta
-    "skip-auth-prefixes",        // meta
-    "external-controller-tls",   // meta
-    "global-client-fingerprint", // meta
+    "tls",
+    "sniffer",
+    "geox-url",
+    "listeners",
+    "sub-rules",
+    "geodata-mode",
+    "unified-delay",
+    "tcp-concurrent",
+    "enable-process",
+    "find-process-mode",
+    "skip-auth-prefixes",
+    "external-controller-tls",
+    "global-client-fingerprint",
 ];
 
 pub fn use_lucky_fields() -> Vec<String> {

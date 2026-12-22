@@ -16,7 +16,7 @@ static VERGE_CONFIG: &str = "verge.yaml";
 static PROFILE_YAML: &str = "profiles.yaml";
 static STORAGE_DB: &str = "storage";
 
-/// portable flag
+
 static PORTABLE_FLAG: OnceLock<bool> = OnceLock::new();
 
 pub static APP_VERSION: &str = env!("LUCKY_VERSION");
@@ -29,7 +29,7 @@ pub fn get_portable_flag() -> bool {
     *PORTABLE_FLAG.get().unwrap_or(&false)
 }
 
-/// initialize portable flag
+
 pub fn init_portable_flag() -> Result<()> {
     use tauri::utils::platform::current_exe;
 
@@ -47,7 +47,7 @@ pub fn init_portable_flag() -> Result<()> {
     Ok(())
 }
 
-/// get the verge app home dir
+
 pub fn app_home_dir() -> Result<PathBuf> {
     {
         use crate::utils::winreg::get_app_dir;
@@ -72,7 +72,7 @@ pub fn app_home_dir() -> Result<PathBuf> {
     }
 }
 
-/// get the resources dir
+
 pub fn app_resources_dir() -> Result<PathBuf> {
     let handle = handle::Handle::global();
     let app_handle = handle.app_handle.lock();
@@ -85,12 +85,12 @@ pub fn app_resources_dir() -> Result<PathBuf> {
     Err(anyhow::anyhow!("failed to get the resource dir"))
 }
 
-/// profiles dir
+
 pub fn app_profiles_dir() -> Result<PathBuf> {
     Ok(app_home_dir()?.join("profiles"))
 }
 
-/// profile 文件只能是 profiles 目录下的单个文件名，不许带路径
+
 pub fn profile_path(file: &str) -> Result<PathBuf> {
     if file.is_empty()
         || file == "."
@@ -104,7 +104,7 @@ pub fn profile_path(file: &str) -> Result<PathBuf> {
     Ok(app_profiles_dir()?.join(file))
 }
 
-/// logs dir
+
 pub fn app_logs_dir() -> Result<PathBuf> {
     Ok(app_home_dir()?.join("logs"))
 }

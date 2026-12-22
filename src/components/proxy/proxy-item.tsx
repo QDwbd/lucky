@@ -28,7 +28,7 @@ const Widget = styled(Box)(() => ({
   padding: "3px 6px",
   fontSize: 14,
   borderRadius: "4px",
-  backgroundColor: "transparent", // 透明背景
+  backgroundColor: "transparent",
   userSelect: "none",
 }));
 
@@ -42,14 +42,12 @@ const TypeBox = styled(Box)(({ theme }) => ({
   marginRight: "4px",
   padding: "0 2px",
   lineHeight: 1.25,
-  backgroundColor: "transparent", // 透明背景
+  backgroundColor: "transparent",
 }));
 
 export const ProxyItem = (props: Props) => {
   const { groupName, proxy, selected, showType = true, sx, onClick } = props;
 
-  // -1/<=0 为 不显示
-  // -2 为 loading
   const [delay, setDelay] = useState(-1);
 
   useEffect(() => {
@@ -73,7 +71,7 @@ export const ProxyItem = (props: Props) => {
     <ListItem
       sx={[
         {
-          backgroundColor: "transparent", // 透明背景
+          backgroundColor: "transparent",
         },
         ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
       ]}
@@ -86,7 +84,7 @@ export const ProxyItem = (props: Props) => {
         sx={[
           {
             borderRadius: 7,
-            backgroundColor: "transparent", // 透明背景
+            backgroundColor: "transparent",
             "&.Mui-selected": {
               bgcolor: (theme) =>
                 theme.palette.mode === "light"
@@ -150,7 +148,7 @@ export const ProxyItem = (props: Props) => {
                 onDelay();
               }}
               sx={({ palette }) => ({
-                display: "none", // hover才显示
+                display: "none",
                 ":hover": { bgcolor: alpha(palette.primary.main, 0.15) },
               })}
             >

@@ -107,8 +107,7 @@ const SettingLucky = ({ onError }: Props) => {
 
       <SettingItem label={t("Log Level")}>
         <GuardState
-          // lucky premium 2022.08.26 值为warn
-          value={logLevel === "warn" ? "warning" : logLevel ?? "info"}
+          value={logLevel === "warn" ? "warning" : (logLevel ?? "info")}
           onCatch={onError}
           onFormat={(e: any) => e.target.value}
           onGuard={(e) => patchLuckyWithLoading({ "log-level": e })}
@@ -138,7 +137,7 @@ const SettingLucky = ({ onError }: Props) => {
                   });
                 } catch (err: any) {
                   onError(err);
-                  mutateVerge(); // roll back to the saved value
+                  mutateVerge();
                   return;
                 }
                 onChangeVerge({ enable_random_port: !enable_random_port });

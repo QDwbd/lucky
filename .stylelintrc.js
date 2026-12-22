@@ -9,7 +9,7 @@ export default {
     "stylelint-declaration-block-no-ignored-properties",
   ],
   extends: [
-    "stylelint-config-html/html", // the shareable html config for Stylelint.
+    "stylelint-config-html/html",
     "stylelint-config-standard",
     "stylelint-config-recess-order",
   ],

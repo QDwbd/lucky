@@ -5,7 +5,7 @@ use runas::Command as RunasCommand;
 use std::process::Command as StdCommand;
 
 pub async fn invoke_uwptools() -> Result<()> {
-    // UAC 弹窗会阻塞，放阻塞线程里跑
+
     tokio::task::spawn_blocking(invoke_uwptools_blocking)
         .await
         .map_err(|err| anyhow::anyhow!("{err}"))?

@@ -9,28 +9,17 @@ import { useVerge } from "@/hooks/use-verge";
 
 export type ThemeMode = "light" | "dark" | "system";
 
-/**
- * custom theme
- *
- * Default look follows LuckyForAndroid: flat background, translucent
- * glass cards with a thin border and large radius, pill buttons.
- * User theme colors / background image / CSS injection still override.
- */
 export const useCustomTheme = () => {
   const { verge, patchVerge } = useVerge();
   const { theme_setting } = verge ?? {};
   const [systemMode, setSystemMode] = useRecoilState(atomThemeMode);
 
-  // user selected theme mode: light | dark | system
   const rawMode = theme_setting?.theme_mode;
   const themeMode: ThemeMode =
     rawMode === "light" || rawMode === "dark" ? rawMode : "system";
   const mode: "light" | "dark" =
     themeMode === "system" ? systemMode : themeMode;
 
-  // keep `atomThemeMode` in sync with the effective mode
-  // (used by the monaco editors etc.); only follow the OS theme in
-  // "system" mode, otherwise an OS change would overwrite a manual pick
   useEffect(() => {
     if (themeMode !== "system") {
       setSystemMode(themeMode);
@@ -44,7 +33,6 @@ export const useCustomTheme = () => {
     };
   }, [themeMode]);
 
-  // switch the theme mode and persist to the verge config
   const setMode = async (newMode: ThemeMode) => {
     if (!verge) return;
     await patchVerge({
@@ -56,13 +44,12 @@ export const useCustomTheme = () => {
     const setting = theme_setting || {};
     const dt = mode === "light" ? defaultTheme : defaultDarkTheme;
 
-    // LuckyForAndroid glass values
     const glassCard =
       mode === "light" ? "rgba(255, 255, 255, 0.2)" : "rgba(40, 40, 48, 0.15)";
     const glassBorder =
       mode === "light" ? "rgba(0, 0, 0, 0.15)" : "rgba(255, 255, 255, 0.24)";
     const background = mode === "light" ? "#fafafa" : "#121212";
-    // dialogs/menus sit above content, keep them more opaque than cards
+
     const paperColor =
       mode === "light" ? "rgba(255, 255, 255, 0.92)" : "rgba(32, 32, 32, 0.92)";
 
@@ -147,7 +134,6 @@ export const useCustomTheme = () => {
         components,
       });
     } catch {
-      // fix #294
       theme = createTheme({
         breakpoints,
         palette: {
@@ -166,15 +152,12 @@ export const useCustomTheme = () => {
       });
     }
 
-    // css
     const selectColor = "#ffffff";
     const scrollColor =
       mode === "light"
         ? "rgba(108, 76, 241, 0.45)"
         : "rgba(139, 111, 245, 0.5)";
 
-    // the backdrop layer (custom image or the flat default background)
-    // is rendered by `.layout__bg` and always keeps its full opacity
     const backgroundImage = setting.background_image
       ? `url("${convertFileSrc(setting.background_image)}")`
       : `linear-gradient(${background}, ${background})`;
@@ -189,7 +172,7 @@ export const useCustomTheme = () => {
     rootEle.style.setProperty("--glass-card", glassCard);
     rootEle.style.setProperty("--glass-border", glassBorder);
     rootEle.style.setProperty("--background-image", backgroundImage);
-    // inject css
+
     let style = document.querySelector("style#verge-theme");
     if (!style) {
       style = document.createElement("style");

@@ -47,8 +47,8 @@ export const ProxyRender = (props: RenderProps) => {
           onClick={() => onHeadState(group!.name, { open: !headState?.open })}
           sx={{
             borderRadius: 7,
-            backgroundColor: "transparent", // 透明背景
-            boxShadow: "none", // 无阴影
+            backgroundColor: "transparent",
+            boxShadow: "none",
             "&:hover": {
               backgroundColor: (theme) =>
                 alpha(theme.palette.primary.main, 0.1),

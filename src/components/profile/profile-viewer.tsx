@@ -37,8 +37,6 @@ export interface ProfileViewerRef {
   edit: (item: IProfileItem) => void;
 }
 
-// create or edit the profile
-// remote / local / merge / script
 export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
   (props, ref) => {
     const { t } = useTranslation();
@@ -46,7 +44,6 @@ export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
     const [openType, setOpenType] = useState<"new" | "edit">("new");
     const [loading, setLoading] = useState(false);
 
-    // file input
     const fileDataRef = useRef<string | null>(null);
 
     const defaultValues = (): Partial<IProfileItem> => ({
@@ -79,7 +76,7 @@ export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
       },
       edit: (item) => {
         if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-        // reset first so fields missing on this item don't keep old values
+
         formIns.reset({
           ...defaultValues(),
           name: "",
@@ -121,24 +118,21 @@ export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
           }
           if (form.option) {
             const interval = +form.option.update_interval!;
-            // empty/invalid input means no auto update (0 disables it)
+
             form.option.update_interval =
               Number.isFinite(interval) && interval > 0 ? interval : 0;
           }
           const name = form.name || `${form.type} file`;
           const item = { ...form, name };
-          // never write back stale snapshots of backend-owned fields
+
           delete item.selected;
           delete item.extra;
           delete item.updated;
           delete item.file;
 
-          // 创建
           if (openType === "new") {
             await createProfile(item, fileDataRef.current);
-          }
-          // 编辑
-          else {
+          } else {
             if (!form.uid) throw new Error("UID not found");
             await patchProfile(form.uid, item);
           }
@@ -205,7 +199,8 @@ export const ProfileViewer = forwardRef<ProfileViewerRef, Props>(
                 MenuProps={{
                   PaperProps: {
                     sx: {
-                      backgroundColor: (theme) => theme.palette.background.paper,
+                      backgroundColor: (theme) =>
+                        theme.palette.background.paper,
                       color: (theme) => theme.palette.text.primary,
                     },
                   },

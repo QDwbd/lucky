@@ -59,7 +59,7 @@ runas = "1.2.0"
 backon = "0.4.1"
 rust-i18n = "3"
 adler = "1.0.2"
-rfd = "0.10" # should bump to v0.14 when clarify why the rfd v0.10 from tauri breaks build
+rfd = "0.10"
 indexmap = { version = "2.2.3", features = ["serde"] }
 tracing = { workspace = true }
 tracing-attributes = "0.1"
@@ -76,9 +76,9 @@ tauri-plugin-deep-link = { path = "../tauri-plugin-deep-link", version = "0.1.2"
 uuid = "1.7.0"
 image = "0.25.0"
 fast_image_resize = "3.0.4"
-display-info = "0.5.0" # should be removed after upgrading to tauri v2
+display-info = "0.5.0"
 dashmap = "5.5.3"
-clap = { version = "4.5.4", features = ["derive"] } # add supports for commands
+clap = { version = "4.5.4", features = ["derive"] }
 percent-encoding = "2.3.1"
 fs_extra = "1.3.0"
 

@@ -6,7 +6,6 @@ export const ProfileBox = styled(Box)(({
 }) => {
   const { mode, primary, text } = theme.palette;
 
-  // glass card like LuckyForAndroid; selected gets a purple border
   const backgroundColor =
     mode === "light" ? "rgba(255, 255, 255, 0.2)" : "rgba(40, 40, 48, 0.15)";
   const borderColor = selected

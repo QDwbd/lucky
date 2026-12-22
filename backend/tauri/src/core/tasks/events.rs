@@ -61,7 +61,7 @@ pub struct TaskEvent {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub enum TaskEventState {
-    Pending, // added to the queue, alias of created
+    Pending,
     Running,
     Finished(TaskRunResult),
     Cancelled,
@@ -84,7 +84,7 @@ impl Default for TaskEvent {
             id: 0,
             task_id: 0,
             state: TaskEventState::Pending,
-            timeline: HashMap::with_capacity(4), // 4 states
+            timeline: HashMap::with_capacity(4),
         }
     }
 }

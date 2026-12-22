@@ -9,8 +9,8 @@ use std::{fs, path::PathBuf};
 
 mod logging;
 pub use logging::refresh_logger;
-/// Initialize all the config files
-/// before tauri setup
+
+
 pub fn init_config() -> Result<()> {
     #[cfg(target_os = "windows")]
     let _ = dirs::init_portable_flag();
@@ -26,7 +26,7 @@ pub fn init_config() -> Result<()> {
         }
     }
 
-    // init log
+
     if let Err(err) = logging::init() {
         eprintln!("failed to init logging: {err}");
     }
@@ -65,8 +65,7 @@ pub fn init_config() -> Result<()> {
     Ok(())
 }
 
-/// initialize app resources
-/// after tauri setup
+
 pub fn init_resources() -> Result<()> {
     let app_dir = dirs::app_home_dir()?;
     let res_dir = dirs::app_resources_dir()?;
@@ -80,8 +79,7 @@ pub fn init_resources() -> Result<()> {
 
     let file_list = ["Country.mmdb", "geoip.dat", "geosite.dat", "wintun.dll"];
 
-    // copy the resource file
-    // if the source file is newer than the destination file, copy it over
+
     for file in file_list.iter() {
         let src_path = res_dir.join(file);
         let dest_path = app_dir.join(file);
@@ -121,8 +119,7 @@ pub fn init_resources() -> Result<()> {
     Ok(())
 }
 
-/// initialize service resources
-/// after tauri setup
+
 #[cfg(target_os = "windows")]
 pub fn init_service() -> Result<()> {
     let service_dir = dirs::service_dir()?;
@@ -141,8 +138,7 @@ pub fn init_service() -> Result<()> {
         "uninstall-service.exe",
     ];
 
-    // copy the resource file
-    // if the source file is newer than the destination file, copy it over
+
     for file in file_list.iter() {
         let src_path = res_dir.join(file);
         let dest_path = service_dir.join(file);
@@ -182,7 +178,7 @@ pub fn init_service() -> Result<()> {
     Ok(())
 }
 
-/// Return a single-instance guard or activate the existing UI and exit cleanly.
+
 pub fn check_singleton_or_exit() -> single_instance::SingleInstance {
     match check_singleton() {
         Ok(instance) => instance,
@@ -240,7 +236,7 @@ pub fn do_config_migration(old_app_dir: &PathBuf, app_dir: &PathBuf) -> anyhow::
         match e.kind {
             #[cfg(windows)]
             fs_extra::error::ErrorKind::PermissionDenied => {
-                // It seems that clash-verge-service is running, so kill it.
+
                 let status = RunasCommand::new("cmd")
                     .args(&["/C", "taskkill", "/IM", "clash-verge-service.exe", "/F"])
                     .status()?;

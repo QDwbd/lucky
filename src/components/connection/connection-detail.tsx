@@ -129,9 +129,9 @@ const InnerConnectionDetail = ({ data, onClose }: InnerProps) => {
           }}
           sx={{
             backgroundColor: "transparent",
-            color: "white", // 可根据背景颜色更改
+            color: "white",
             "&:hover": {
-              backgroundColor: "rgba(255,255,255,0.1)", // hover 时微透明效果，可调整或移除
+              backgroundColor: "rgba(255,255,255,0.1)",
             },
           }}
         >

@@ -66,8 +66,6 @@ export const SysproxyViewer = forwardRef<DialogRef>((_props, ref) => {
 
     const patch: Partial<IVergeConfig> = {};
 
-    // compare against the same defaults shown in the form, so saving
-    // an untouched dialog does not write "" over the backend default
     if (value.guard !== (enable_proxy_guard ?? false)) {
       patch.enable_proxy_guard = value.guard;
     }

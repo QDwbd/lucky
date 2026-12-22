@@ -1,6 +1,3 @@
-/**
- * Some interface for lucky api
- */
 interface IConfigData {
   port: number;
   mode: string;
@@ -33,7 +30,7 @@ interface IProxyItem {
   all?: string[];
   now?: string;
   icon?: string;
-  provider?: string; // 记录是否来自provider
+  provider?: string;
 }
 
 type IProxyGroupItem = Omit<IProxyItem, "all"> & {
@@ -78,8 +75,8 @@ interface IConnectionsItem {
   chains: string[];
   rule: string;
   rulePayload: string;
-  curUpload?: number; // upload speed, calculate at runtime
-  curDownload?: number; // download speed, calculate at runtime
+  curUpload?: number;
+  curDownload?: number;
 }
 
 interface IConnections {
@@ -88,14 +85,10 @@ interface IConnections {
   connections: IConnectionsItem[];
 }
 
-/**
- * Some interface for command
- */
-
 interface ILuckyInfo {
-  port?: number; // lucky mixed port
-  server?: string; // external-controller client address (0.0.0.0 shown as 127.0.0.1)
-  bind?: string; // original external-controller bind, e.g. 0.0.0.0:8080
+  port?: number;
+  server?: string;
+  bind?: string;
   secret?: string;
 }
 

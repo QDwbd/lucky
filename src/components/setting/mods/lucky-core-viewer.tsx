@@ -64,7 +64,7 @@ export const LuckyCoreViewer = forwardRef<DialogRef>((_props, ref) => {
           results[each.core.replace(/-/g, "_") as keyof typeof results];
         return {
           ...each,
-          // same format as the local version below: "v1.19.34"
+
           latest: latest && !isNaN(Number(latest[0])) ? `v${latest}` : latest,
         };
       });
@@ -345,7 +345,7 @@ function CoreElement({
         secondary={
           needUpdate
             ? `${core.version} (${core.latest})`
-            : core.version ?? `/${core.core}`
+            : (core.version ?? `/${core.core}`)
         }
       />
       {needUpdate && (

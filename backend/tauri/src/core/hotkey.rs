@@ -7,11 +7,11 @@ use tauri::{AppHandle, GlobalShortcutManager};
 use wry::application::accelerator::Accelerator;
 
 pub struct Hotkey {
-    current: Arc<Mutex<Vec<String>>>, // 保存当前的热键设置
+    current: Arc<Mutex<Vec<String>>>,
 
     app_handle: Arc<Mutex<Option<AppHandle>>>,
 }
-// (hotkey, func)
+
 type HotKeyOp<'a> = (&'a str, HotKeyOpType<'a>);
 
 enum HotKeyOpType<'a> {
@@ -64,10 +64,10 @@ impl Hotkey {
         Ok(())
     }
 
-    /// 检查一个键是否合法
+
     fn check_key(hotkey: &str) -> Result<()> {
-        // fix #287
-        // tauri的这几个方法全部有Result expect，会panic，先检测一遍避免挂了
+
+
         if hotkey.parse::<Accelerator>().is_err() {
             bail!("invalid hotkey `{hotkey}`");
         }
@@ -141,7 +141,7 @@ impl Hotkey {
 
         let ops = Self::get_ops(old_map, new_map);
 
-        // 先检查一遍所有新的热键和功能是不是可以用的
+
         for (hotkey, op) in ops.iter() {
             match op {
                 HotKeyOpType::Bind(func) => {
@@ -171,7 +171,7 @@ impl Hotkey {
             Ok(())
         };
         if let Err(err) = apply() {
-            // 中途失败就把旧热键恢复回去，免得留半套
+
             log::error!(target: "app", "update hotkeys failed: {err}, restoring old hotkeys");
             for (key, func) in Self::get_map_from_vec(&old_hotkeys) {
                 let _ = self.register(key, func);
@@ -217,7 +217,7 @@ impl Hotkey {
                         list.push((*key, HotKeyOpType::Change(func, new_func)))
                     }
 
-                    // 无变化，无需操作
+
                 }
                 None => {
                     list.push((*key, HotKeyOpType::Unbind(func)));

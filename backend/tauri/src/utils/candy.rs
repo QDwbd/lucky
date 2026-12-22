@@ -5,7 +5,7 @@ use zip::ZipWriter;
 
 pub fn collect_logs(target_path: &Path) -> Result<()> {
     let logs_dir = app_logs_dir()?;
-    // 日志文件叫 lucky.<日期>.app.log，把现有的都收进去
+
     let mut paths = Vec::new();
     for entry in std::fs::read_dir(&logs_dir)? {
         let path = entry?.path();
@@ -36,7 +36,7 @@ pub fn collect_logs(target_path: &Path) -> Result<()> {
     Ok(())
 }
 
-// TODO: 添加自定义 User-Agent 等配置，说白了就是重构一下 prfitem 的那坨代码
+
 pub fn get_reqwest_client() -> Result<reqwest::Client> {
     let builder = reqwest::ClientBuilder::new();
     let app_version = super::dirs::get_app_version();

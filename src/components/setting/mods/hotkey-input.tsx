@@ -85,7 +85,6 @@ export const HotkeyInput = (props: Props) => {
             setKeys(changeRef.current);
           }}
           onBlur={(e) => {
-            // an unfinished combo must not leak into the next focus
             changeRef.current = [];
             setKeys(value);
             props.onBlur && props.onBlur(e, func);

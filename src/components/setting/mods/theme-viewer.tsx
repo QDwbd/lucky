@@ -54,7 +54,7 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
           if (theme[cur] === "") {
             return acc;
           }
-          // theme.page_transition_duration should be string here
+
           if (cur === "page_transition_duration") {
             const duration = parseFloat(
               theme.page_transition_duration as unknown as string,
@@ -80,7 +80,6 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
     }
   });
 
-  // pick a local image as the global background
   const onPickImage = useLockFn(async () => {
     try {
       const path = await pickBackgroundImage();
@@ -95,7 +94,6 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
     }
   });
 
-  // clear the global background image
   const onClearImage = () => {
     setTheme((t) => {
       const { background_image: _, ...rest } = t;
@@ -103,7 +101,6 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
     });
   };
 
-  // default theme
   const { palette } = useTheme();
 
   const dt = palette.mode === "light" ? defaultTheme : defaultDarkTheme;
@@ -193,7 +190,6 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
                 src={convertFileSrc(theme.background_image)}
                 alt="background"
                 onError={(e) => {
-                  // avoid showing a broken image icon when the file is missing
                   (e.target as HTMLImageElement).style.display = "none";
                 }}
                 sx={{
@@ -256,7 +252,7 @@ export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
           />
         </Item>
         <Item>
-          {/* 单位为秒，内容为浮点数 */}
+          {}
           <ListItemText primary="Page Transition Duration" />
           <TextField
             {...textProps}

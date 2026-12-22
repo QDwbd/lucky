@@ -20,14 +20,14 @@ use std::{
 };
 
 pub type TaskID = u64;
-pub type TaskEventID = i64; // 任务事件 ID，适用于任务并发执行，区分不同的执行事件
+pub type TaskEventID = i64;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub enum TaskState {
-    Cancelled, // 任务已取消，不再执行
+    Cancelled,
     #[default]
-    Idle, // 空闲
-    Running(TaskEventID), // 任务执行中，存储最新执行的事件 ID
+    Idle,
+    Running(TaskEventID),
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -38,10 +38,10 @@ pub enum TaskRunResult {
 
 #[derive(Debug, Clone)]
 pub enum TaskSchedule {
-    Once(Duration),     // 一次性执行
-    Interval(Duration), // 按间隔执行
+    Once(Duration),
+    Interval(Duration),
     #[allow(dead_code)]
-    Cron(String), // 按 cron 表达式执行
+    Cron(String),
 }
 
 impl Default for TaskSchedule {
@@ -50,10 +50,10 @@ impl Default for TaskSchedule {
     }
 }
 
-// TODO: 如果需要的话，未来可以添加执行日记（历史记录）
+
 #[derive(Debug, Clone)]
 pub struct TaskOptions {
-    pub maximum_parallel_runnable_num: u64, // 最大同时并发数
+    pub maximum_parallel_runnable_num: u64,
 }
 
 impl Default for TaskOptions {
@@ -75,7 +75,7 @@ pub struct Task {
     #[serde(skip_serializing, skip_deserializing)]
     pub(super) opts: TaskOptions,
     pub(super) last_run: Option<(Timestamp, TaskRunResult)>,
-    pub(super) next_run: Option<Timestamp>, // timestamp
+    pub(super) next_run: Option<Timestamp>,
     #[serde(skip_serializing, skip_deserializing)]
     pub(super) executor: TaskExecutor,
     pub created_at: Timestamp,
@@ -89,7 +89,7 @@ impl Default for Task {
             schedule: TaskSchedule::Once(Duration::from_secs(0)),
             state: TaskState::Idle,
             opts: TaskOptions::default(),
-            executor: TaskExecutor::Sync(Job::default()), // a unimplemented job
+            executor: TaskExecutor::Sync(Job::default()),
             last_run: None,
             next_run: None,
             created_at: 0,
@@ -99,14 +99,14 @@ impl Default for Task {
 
 pub type Timestamp = i64;
 
-// 参数校验失败
+
 macro_rules! params_validated_failed {
     ($fmt:expr) => {
         Err(Error::ParamsValidationFailed($fmt))
     };
 }
 
-// 检查任务输入
+
 macro_rules! check_task_input {
     ($task:ident) => {
         if $task.name.is_empty() {
@@ -133,7 +133,7 @@ macro_rules! check_task_input {
     };
 }
 
-// 构建任务
+
 fn build_task<'a>(task: Task, len: usize) -> (Task, TimerTaskBuilder<'a>) {
     let task = Task {
         id: match task.id {
@@ -152,8 +152,8 @@ fn build_task<'a>(task: Task, len: usize) -> (Task, TimerTaskBuilder<'a>) {
 
     match &task.schedule {
         TaskSchedule::Cron(cron) => {
-            // NOTE: 由于 DelayTimer 的设计，因此继续使用弃用的 candy 方法
-            // NOTE: 请注意一定需要回收内存，否则会造成内存泄漏
+
+
             let cron = cron.clone();
             #[allow(deprecated)]
             builder.set_frequency_by_candy(CandyFrequency::Repeated(CandyCronStr(cron)));
@@ -161,24 +161,24 @@ fn build_task<'a>(task: Task, len: usize) -> (Task, TimerTaskBuilder<'a>) {
         TaskSchedule::Interval(duration) => {
             builder.set_frequency_repeated_by_seconds(duration.as_secs());
         }
-        // 一次性延迟任务，目前设计只支持 Interval
-        // TODO: 支持即时任务？
+
+
         TaskSchedule::Once(duration) => {
             builder.set_frequency_once_by_seconds(duration.as_secs());
         }
     }
 
-    builder.set_maximum_parallel_runnable_num(task.opts.maximum_parallel_runnable_num); // 最大同时并发数
+    builder.set_maximum_parallel_runnable_num(task.opts.maximum_parallel_runnable_num);
 
     (task, builder)
 }
 
-// TODO: 改成使用宏生成
+
 fn wrap_job(list: TaskList, mut id_generator: SnowflakeIdGenerator, task_id: TaskID, job: Job) {
     let event_id = id_generator.generate();
     {
         let _ = list.set_task_state(task_id, TaskState::Running(event_id), None);
-        // 事件记录失败也不能拦着任务执行
+
         crate::log_err!(TaskEvents::global().new_event(task_id, event_id));
         crate::log_err!(TaskEvents::global().dispatch(event_id, TaskEventState::Running));
     };
@@ -230,7 +230,7 @@ async fn wrap_async_job(
     }
 }
 
-// TaskList 语法糖
+
 type TaskList = Arc<RW<Vec<Task>>>;
 trait TaskListOps {
     fn get_task_state(&self, task_id: TaskID) -> Result<TaskState>;
@@ -284,10 +284,10 @@ impl TaskListOps for TaskList {
 }
 
 pub struct TaskManager {
-    /// cron manager
+
     timer: Arc<Mutex<DelayTimer>>,
 
-    /// task list
+
     list: TaskList,
     restore_list: TaskList,
     id_generator: SnowflakeIdGenerator,
@@ -321,17 +321,7 @@ impl TaskManager {
         }
     }
 
-    /// add task
-    ///
-    /// # Example
-    /// ```rust
-    /// let task = Task {
-    ///    name: "test".to_string(),
-    ///    schedule: TaskSchedule::Once(Duration::from_secs(1)),
-    ///   ..Task::default()
-    /// };
-    /// let job = Job::default();
-    /// task_manager.add_task(task, job.into());
+
     pub fn add_task(&mut self, task: Task) -> Result<()> {
         check_task_input!(task);
 
@@ -371,7 +361,7 @@ impl TaskManager {
         };
 
         {
-            builder.free(); // 在错误处理之前，先释放内存
+            builder.free();
         }
 
         let timer = self.timer.lock();
@@ -392,8 +382,7 @@ impl TaskManager {
         list.iter().find(|t| t.id == task_id).cloned()
     }
 
-    // get current task list
-    // note: this method will clone the task list
+
     pub fn list(&self) -> Vec<Task> {
         let list = self.list.read();
         list.clone()

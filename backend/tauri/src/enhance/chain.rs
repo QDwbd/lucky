@@ -62,13 +62,13 @@ impl From<&PrfItem> for Option<ChainItem> {
 }
 
 impl ChainItem {
-    /// 内建支持一些脚本
+
     pub fn builtin() -> Vec<ChainItem> {
-        // meta 的一些处理
+
         let meta_guard =
             ChainItem::to_script("verge_meta_guard", include_str!("./builtin/meta_guard.js"));
 
-        // meta 1.13.2 alpn string 转 数组
+
         let hy_alpn =
             ChainItem::to_script("verge_hy_alpn", include_str!("./builtin/meta_hy_alpn.js"));
 

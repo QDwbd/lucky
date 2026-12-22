@@ -37,14 +37,14 @@ pub fn find_unused_port() -> Result<u16> {
     }
 }
 
-/// handle something when start app
+
 pub fn resolve_setup(app: &mut App) {
     handle::Handle::global().init(app.app_handle());
 
     log_err!(init::init_resources());
     log_err!(init::init_service());
 
-    // 处理随机端口
+
     let enable_random_port = Config::verge().latest().enable_random_port.unwrap_or(false);
 
     let mut port = Config::verge()
@@ -71,7 +71,7 @@ pub fn resolve_setup(app: &mut App) {
     Config::lucky().data().patch_config(mapping);
     let _ = Config::lucky().data().save_config();
 
-    // 启动核心
+
     log::trace!("init config");
     log_err!(Config::init_config());
 
@@ -92,20 +92,20 @@ pub fn resolve_setup(app: &mut App) {
     log_err!(handle::Handle::update_systray_part());
     log_err!(hotkey::Hotkey::global().init(app.app_handle()));
 
-    // init task manager
+
     log_err!(ProfilesJobGuard::global().lock().init());
 
-    // test job
+
     proxies::setup_proxies();
 }
 
-/// reset system proxy
+
 pub fn resolve_reset() {
     log_err!(sysopt::Sysopt::global().reset_sysproxy());
     log_err!(CoreManager::global().stop_core());
 }
 
-/// create main window
+
 pub fn create_window(app_handle: &AppHandle) {
     if let Some(window) = app_handle.get_window("main") {
         trace_err!(window.unminimize(), "set win unminimize");
@@ -175,8 +175,8 @@ pub fn create_window(app_handle: &AppHandle) {
                         trace_err!(win.set_fullscreen(true), "set win fullscreen");
                     }
                 }
-                // set_shadow 内部取句柄走的是 unwrap，窗口还没建好时取不到就会 panic，
-                // 先用返回 Result 的 hwnd() 探一下，取不到就跳过关阴影，不能让它崩掉启动
+
+
                 match win.hwnd() {
                     Ok(_) => trace_err!(set_shadow(&win, false), "disable win shadow"),
                     Err(err) => {
@@ -226,7 +226,7 @@ pub fn create_window(app_handle: &AppHandle) {
         }
     }
 
-    // 窗口没建好或 WebView2 版本旧不支持这个接口时跳过，别崩
+
     if let Some(window) = app_handle.get_window("main") {
         trace_err!(
             window.with_webview(|webview| unsafe {
@@ -253,14 +253,14 @@ pub fn create_window(app_handle: &AppHandle) {
     }
 }
 
-/// close main window
+
 pub fn close_window(app_handle: &AppHandle) {
     if let Some(window) = app_handle.get_window("main") {
         trace_err!(window.close(), "close window");
     }
 }
 
-/// is window open
+
 pub fn is_window_open(app_handle: &AppHandle) -> bool {
     app_handle.get_window("main").is_some()
 }
@@ -269,7 +269,7 @@ pub fn save_window_state(app_handle: &AppHandle, save_to_file: bool) -> Result<(
     let win = app_handle
         .get_window("main")
         .ok_or(anyhow::anyhow!("failed to get window"))?;
-    // 没有当前显示器（显示器断开等）就别保存，免得把已存的窗口状态抹掉
+
     if win.current_monitor()?.is_none() {
         return Ok(());
     }
@@ -304,8 +304,7 @@ pub fn save_window_state(app_handle: &AppHandle, save_to_file: bool) -> Result<(
     Ok(())
 }
 
-/// resolve core version
-// TODO: use enum instead
+
 pub fn resolve_core_version(core_type: &LuckyCore) -> Result<String> {
     let core = core_type.clone().to_string();
     log::debug!(target: "app", "check config in `{core}`");

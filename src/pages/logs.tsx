@@ -40,7 +40,7 @@ export default function LogPage() {
     <BasePage
       full
       title={t("Logs")}
-      contentStyle={{ height: "100%", backgroundColor: "transparent" }} // 透明背景
+      contentStyle={{ height: "100%", backgroundColor: "transparent" }}
       header={
         <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 2 }}>
           <IconButton
@@ -74,7 +74,7 @@ export default function LogPage() {
           gap: 1,
           padding: 2,
           zIndex: 10,
-          backgroundColor: "transparent", // 这里也设置透明，避免遮挡
+          backgroundColor: "transparent",
         }}
       >
         <Paper
@@ -92,7 +92,7 @@ export default function LogPage() {
               height: "36px",
               borderRadius: 7,
               '[role="button"]': { py: 0.65 },
-              backgroundColor: "transparent", // 透明背景
+              backgroundColor: "transparent",
             }}
           >
             <MenuItem value="all">ALL</MenuItem>
@@ -118,11 +118,14 @@ export default function LogPage() {
             placeholder={t("Filter conditions")}
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            sx={{ input: { py: 0.65, px: 1.25 }, backgroundColor: "transparent" }}
+            sx={{
+              input: { py: 0.65, px: 1.25 },
+              backgroundColor: "transparent",
+            }}
             InputProps={{
               sx: {
                 borderRadius: 7,
-                backgroundColor: "transparent", // 透明背景
+                backgroundColor: "transparent",
               },
             }}
           />
@@ -139,7 +142,7 @@ export default function LogPage() {
             )}
             followOutput={"smooth"}
             overscan={900}
-            style={{ backgroundColor: "transparent" }} // 透明背景
+            style={{ backgroundColor: "transparent" }}
           />
         ) : (
           <BaseEmpty text="No Logs" />

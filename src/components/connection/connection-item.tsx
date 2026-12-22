@@ -22,7 +22,7 @@ const Tag = styled("span")(({ theme }) => ({
   borderRadius: 4,
   borderColor: alpha(theme.palette.text.secondary, 0.35),
   marginRight: "4px",
-  backgroundColor: "transparent", // 透明背景
+  backgroundColor: "transparent",
 }));
 
 interface Props {
@@ -52,7 +52,7 @@ export const ConnectionItem = (props: Props) => {
   return (
     <ListItem
       dense
-      sx={{ backgroundColor: "transparent" }} // 列表项背景透明
+      sx={{ backgroundColor: "transparent" }}
       secondaryAction={
         <IconButton edge="end" color="inherit" onClick={onDelete}>
           <CloseRounded />
@@ -63,7 +63,7 @@ export const ConnectionItem = (props: Props) => {
         sx={{
           userSelect: "text",
           cursor: "pointer",
-          backgroundColor: "transparent", // 内容区背景透明
+          backgroundColor: "transparent",
         }}
         primary={metadata.host || metadata.destinationIP}
         onClick={onShowDetail}
@@ -72,7 +72,7 @@ export const ConnectionItem = (props: Props) => {
             sx={{
               display: "flex",
               flexWrap: "wrap",
-              backgroundColor: "transparent", // 标签区域背景透明
+              backgroundColor: "transparent",
             }}
           >
             <Tag sx={{ textTransform: "uppercase", color: "success.main" }}>

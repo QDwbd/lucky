@@ -61,7 +61,7 @@ static RESIZED_ICON_CACHE: Lazy<Arc<DashMap<&'static str, Vec<u8>>>> = Lazy::new
 fn resize_images(map: &DashMap<&'static str, Vec<u8>>, scale_factor: f64) {
     for item in RAW_ICON.iter() {
         let (mode, icon) = item.pair();
-        // 缩放失败就用原图，别崩
+
         let icon = crate::utils::help::resize_tray_image(icon, scale_factor)
             .unwrap_or_else(|_| icon.clone());
         map.insert(*mode, icon);

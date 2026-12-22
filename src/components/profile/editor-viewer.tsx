@@ -83,7 +83,7 @@ export const EditorViewer = (props: Props) => {
 
     try {
       await saveProfileFile(uid, value);
-      // apply the edited file right away instead of waiting for Reactivate
+
       try {
         await enhanceProfiles();
       } catch (err: any) {

@@ -42,8 +42,7 @@ fn deadlock_detection() {
     });
 }
 
-/// deep-link 待发队列：前端还没就绪（静默启动/窗口关着）时先存着，
-/// init-complete 后再发，免得 emit 到没人听的窗口丢掉
+
 struct DeepLinkState {
     frontend_ready: bool,
     pending: Vec<String>,
@@ -68,16 +67,16 @@ fn main() -> std::io::Result<()> {
     #[cfg(feature = "deadlock-detection")]
     deadlock_detection();
 
-    // Parse commands
+
     commands::parse().unwrap();
 
-    // Should be in first place in order prevent single instance check block everything
+
     tauri_plugin_deep_link::prepare("moe.QDwbd.lucky");
 
-    // 单例检测
+
     let singleton = utils::init::check_singleton_or_exit();
 
-    // Use system locale as default
+
     let locale = {
         let locale = utils::help::get_system_locale();
         utils::help::mapping_to_i18n_key(&locale)
@@ -86,7 +85,7 @@ fn main() -> std::io::Result<()> {
 
     crate::log_err!(init::init_config());
 
-    // Panic Hook to show a panic dialog and save logs
+
     let default_panic = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         error!(format!("panic hook: {}", info));
@@ -99,18 +98,16 @@ fn main() -> std::io::Result<()> {
         rust_i18n::set_locale(language.as_str());
     }
 
-    // Hold the guard until the end of the program. If another instance is already
-    // running (for example from a pinned Windows taskbar icon), the new process
-    // activates the existing window and exits without showing an error dialog.
+
     let _singleton = singleton;
 
     let builder = tauri::Builder::default()
         .system_tray(SystemTray::new())
         .setup(|app| {
             resolve::resolve_setup(app);
-            // setup custom scheme
+
             let handle = app.handle().clone();
-            // 前端就绪后把排队的 deep-link 发出去
+
             app.listen_global("init-complete", move |_| {
                 log::info!(target: "app", "frontend init-complete event received");
                 let pending = {
@@ -124,7 +121,7 @@ fn main() -> std::io::Result<()> {
                     }
                 }
             });
-            // For start new app from schema
+
             if let Some(url) = std::env::args()
                 .nth(1)
                 .filter(|url| url.starts_with("lucky://"))
@@ -139,8 +136,8 @@ fn main() -> std::io::Result<()> {
                 "lucky",
                 move |request| {
                     log::info!(target: "app", "scheme request received: {:?}", &request);
-                    resolve::create_window(&handle.clone()); // create window if not exists
-                    // 空参数只是二次启动唤起窗口，不是 deep-link
+                    resolve::create_window(&handle.clone());
+
                     if request.starts_with("lucky://") {
                         send_deep_link(&handle, request);
                     }
@@ -150,14 +147,14 @@ fn main() -> std::io::Result<()> {
         })
         .on_system_tray_event(core::tray::Tray::on_system_tray_event)
         .invoke_handler(tauri::generate_handler![
-            // common
+
             cmds::get_sys_proxy,
             cmds::open_app_dir,
             cmds::open_logs_dir,
             cmds::open_web_url,
             cmds::open_core_dir,
             cmds::restart_sidecar,
-            // lucky
+
             cmds::get_lucky_info,
             cmds::get_lucky_logs,
             cmds::patch_lucky_config,
@@ -167,18 +164,18 @@ fn main() -> std::io::Result<()> {
             cmds::get_runtime_logs,
             cmds::lucky_api_get_proxy_delay,
             cmds::uwp::invoke_uwp_tool,
-            // updater
+
             cmds::fetch_latest_core_versions,
             cmds::update_core,
             cmds::get_core_version,
-            // utils
+
             cmds::collect_logs,
             cmds::pick_background_image,
             cmds::pick_profile_file,
-            // verge
+
             cmds::get_verge_config,
             cmds::patch_verge_config,
-            // profile
+
             cmds::get_profiles,
             cmds::enhance_profiles,
             cmds::patch_profiles_config,
@@ -193,7 +190,7 @@ fn main() -> std::io::Result<()> {
             cmds::save_profile_file,
             cmds::save_window_size_state,
             cmds::set_custom_app_dir,
-            // service mode
+
             cmds::service::check_service,
             cmds::service::install_service,
             cmds::service::uninstall_service,

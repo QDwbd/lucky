@@ -35,7 +35,7 @@ export const ConfigViewer = forwardRef<DialogRef>((_props, ref) => {
   useImperativeHandle(ref, () => ({
     open: () => {
       setOpen(true);
-      // don't keep showing the previous runtime config
+
       if (instanceRef.current) {
         instanceRef.current.dispose();
         instanceRef.current = null;

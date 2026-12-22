@@ -21,7 +21,6 @@ export const useLucky = () => {
       await updateConfigs(patch);
       await patchLuckyConfig(patch);
     } finally {
-      // core may already have changed even if persisting failed
       mutateLucky();
     }
   });
@@ -68,7 +67,7 @@ export const useLuckyInfo = () => {
     }
 
     await patchLuckyConfig(patch);
-    // 刷新接口 before revalidating so requests use the new address/secret
+
     await getAxios(true);
     mutateInfo();
     mutate("getLuckyConfig");

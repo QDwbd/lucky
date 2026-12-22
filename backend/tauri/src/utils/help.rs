@@ -17,7 +17,7 @@ use tauri::{api::process::current_binary, AppHandle, Manager};
 use tracing::{debug, warn};
 use tracing_attributes::instrument;
 
-/// read data from yaml as struct T
+
 pub fn read_yaml<T: DeserializeOwned>(path: &PathBuf) -> Result<T> {
     if !path.exists() {
         bail!("file not found \"{}\"", path.display());
@@ -34,7 +34,7 @@ pub fn read_yaml<T: DeserializeOwned>(path: &PathBuf) -> Result<T> {
     })
 }
 
-/// read mapping from yaml fix #165
+
 pub fn read_merge_mapping(path: &PathBuf) -> Result<Mapping> {
     let mut val: Value = read_yaml(path)?;
     val.apply_merge()
@@ -49,7 +49,7 @@ pub fn read_merge_mapping(path: &PathBuf) -> Result<Mapping> {
         .to_owned())
 }
 
-/// 先写临时文件再改名，避免写一半断电/被杀把原文件写坏
+
 pub fn write_atomic(path: &PathBuf, data: &[u8]) -> Result<()> {
     use std::io::Write;
     static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -68,7 +68,7 @@ pub fn write_atomic(path: &PathBuf, data: &[u8]) -> Result<()> {
     Ok(())
 }
 
-/// 配置文件解析失败时把坏文件改名留底，别让模板直接覆盖掉
+
 pub fn backup_corrupt(path: &PathBuf) {
     if path.exists() {
         let bak = path.with_extension("yaml.bak");
@@ -84,8 +84,7 @@ pub fn backup_corrupt(path: &PathBuf) {
     }
 }
 
-/// save the data to the file
-/// can set `prefix` string to add some comments
+
 pub fn save_yaml<T: Serialize>(path: &PathBuf, data: &T, prefix: Option<&str>) -> Result<()> {
     let data_str = serde_yaml::to_string(data)?;
 
@@ -104,14 +103,13 @@ const ALPHABET: [char; 62] = [
     'V', 'W', 'X', 'Y', 'Z',
 ];
 
-/// generate the uid
+
 pub fn get_uid(prefix: &str) -> String {
     let id = nanoid!(11, &ALPHABET);
     format!("{prefix}{id}")
 }
 
-/// parse the string
-/// xxx=123123; => 123123
+
 pub fn parse_str<T: FromStr>(target: &str, key: &str) -> Option<T> {
     target.split(';').map(str::trim).find_map(|s| {
         let mut parts = s.splitn(2, '=');
@@ -122,12 +120,11 @@ pub fn parse_str<T: FromStr>(target: &str, key: &str) -> Option<T> {
     })
 }
 
-/// open file
-/// use vscode by default
+
 pub fn open_file(app: tauri::AppHandle, path: PathBuf) -> Result<()> {
     let code = "code";
 
-    // shell open 的校验只放行 http/mailto/tel，本地路径会被拒，直接用 open crate
+
     let _ = app;
     match open::with(&path, code) {
         Ok(()) => Ok(()),
@@ -187,37 +184,36 @@ pub fn resize_tray_image(img: &[u8], scale_factor: f64) -> Result<Vec<u8>> {
         fr::PixelType::U8x4,
     )
     .context("failed to parse image")?;
-    // Multiple RGB channels of source image by alpha channel
+
     let alpha_mul_div = fr::MulDiv::default();
     alpha_mul_div
         .multiply_alpha_inplace(&mut src_image.view_mut())
         .context("failed to multiply alpha")?;
-    // Create container for data of destination image
+
     let scale_factor = if scale_factor.is_finite() && scale_factor > 0.0 {
         scale_factor
     } else {
         1.0
     };
-    let size = ((32_f64 * scale_factor).round() as u32).clamp(1, 512); // 32px is the base tray size as the dpi is 96
+    let size = ((32_f64 * scale_factor).round() as u32).clamp(1, 512);
     let dst_width = NonZeroU32::new(size).unwrap();
     let dst_height = NonZeroU32::new(size).unwrap();
     let mut dst_image = fr::Image::new(dst_width, dst_height, src_image.pixel_type());
 
-    // Get mutable view of destination image data
+
     let mut dst_view = dst_image.view_mut();
 
-    // Create Resizer instance and resize source image
-    // into buffer of destination image
+
     let mut resizer = fr::Resizer::new(fr::ResizeAlg::Convolution(fr::FilterType::Lanczos3));
     resizer
         .resize(&src_image.view(), &mut dst_view)
         .context("failed to resize image")?;
-    // Divide RGB channels of destination image by alpha
+
     alpha_mul_div
         .divide_alpha_inplace(&mut dst_view)
         .context("failed to divide alpha")?;
 
-    // Write destination image as PNG-file
+
     let mut result_buf = BufWriter::new(Vec::new());
     PngEncoder::new(&mut result_buf).write_image(
         dst_image.buffer(),
@@ -268,7 +264,7 @@ pub fn quit_application(app_handle: &AppHandle) {
 
 #[instrument(skip(app_handle))]
 pub fn restart_application(app_handle: &AppHandle) {
-    // 先拿到要启动的程序，拿不到就别清理，免得应用直接没了
+
     let env = app_handle.env();
     let path = match current_binary(&env) {
         Ok(path) => path,
@@ -278,7 +274,7 @@ pub fn restart_application(app_handle: &AppHandle) {
         }
     };
     let mut args = vec!["launch".to_string(), "--".to_string()];
-    // 不重放 deep-link 参数，免得重启后又导入一遍
+
     args.extend(
         std::env::args()
             .skip(1)
@@ -341,8 +337,7 @@ macro_rules! trace_err {
     }
 }
 
-/// wrap the anyhow error
-/// transform the error to String
+
 #[macro_export]
 macro_rules! wrap_err {
     ($stat: expr) => {
@@ -356,7 +351,7 @@ macro_rules! wrap_err {
     };
 }
 
-/// return the string literal error
+
 #[macro_export]
 macro_rules! ret_err {
     ($str: expr) => {

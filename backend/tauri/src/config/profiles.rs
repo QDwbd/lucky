@@ -5,19 +5,19 @@ use serde::{Deserialize, Serialize};
 use serde_yaml::Mapping;
 use std::fs;
 
-/// Define the `profiles.yaml` schema
+
 #[derive(Default, Debug, Clone, Deserialize, Serialize)]
 pub struct IProfiles {
-    /// same as PrfConfig.current
+
     pub current: Option<String>,
 
-    /// same as PrfConfig.chain
+
     pub chain: Option<Vec<String>>,
 
-    /// record valid fields for lucky
+
     pub valid: Option<Vec<String>>,
 
-    /// profile list
+
     pub items: Option<Vec<PrfItem>>,
 }
 
@@ -43,7 +43,7 @@ impl IProfiles {
                 if profiles.items.is_none() {
                     profiles.items = Some(vec![]);
                 }
-                // compatible with the old old old version
+
                 if let Some(items) = profiles.items.as_mut() {
                     for item in items.iter_mut() {
                         if item.uid.is_none() {
@@ -81,7 +81,7 @@ impl IProfiles {
         )
     }
 
-    /// 只修改current，valid和chain
+
     pub fn patch_config(&mut self, patch: IProfiles) -> Result<()> {
         if self.items.is_none() {
             self.items = Some(vec![]);
@@ -113,12 +113,12 @@ impl IProfiles {
         self.current.clone()
     }
 
-    /// get items ref
+
     pub fn get_items(&self) -> Option<&Vec<PrfItem>> {
         self.items.as_ref()
     }
 
-    /// find the item by the uid
+
     pub fn get_item(&self, uid: &String) -> Result<&PrfItem> {
         if let Some(items) = self.items.as_ref() {
             let some_uid = Some(uid.clone());
@@ -133,16 +133,13 @@ impl IProfiles {
         bail!("failed to get the profile item \"uid:{uid}\"");
     }
 
-    /// append new item
-    /// if the file_data is some
-    /// then should save the data to file
+
     pub fn append_item(&mut self, mut item: PrfItem) -> Result<()> {
         if item.uid.is_none() {
             bail!("the uid should not be null");
         }
 
-        // save the file data
-        // move the field value after save
+
         if let Some(file_data) = item.file_data.take() {
             if item.file.is_none() {
                 bail!("the file should not be null");
@@ -165,7 +162,7 @@ impl IProfiles {
         self.save_file()
     }
 
-    /// reorder items
+
     pub fn reorder(&mut self, active_id: String, over_id: String) -> Result<()> {
         let mut items = self.items.take().unwrap_or_default();
         let mut old_index = None;
@@ -190,7 +187,7 @@ impl IProfiles {
         self.save_file()
     }
 
-    /// update the item value
+
     pub fn patch_item(&mut self, uid: String, item: PrfItem) -> Result<()> {
         if let Some(file) = item.file.as_ref() {
             dirs::profile_path(file)?;
@@ -218,14 +215,13 @@ impl IProfiles {
         bail!("failed to find the profile item \"uid:{uid}\"")
     }
 
-    /// be used to update the remote item
-    /// only patch `updated` `extra` `file_data`
+
     pub fn update_item(&mut self, uid: String, mut item: PrfItem) -> Result<()> {
         if self.items.is_none() {
             self.items = Some(vec![]);
         }
 
-        // find the item
+
         let _ = self.get_item(&uid)?;
 
         if let Some(items) = self.items.as_mut() {
@@ -235,24 +231,23 @@ impl IProfiles {
                 if each.uid == some_uid {
                     each.extra = item.extra;
                     each.updated = item.updated;
-                    // 更新时选的代理方式/间隔也要落盘，免得下次定时更新又用旧的
+
                     if item.option.is_some() {
                         each.option = item.option.take();
                     }
 
-                    // save the file data
-                    // move the field value after save
+
                     if let Some(file_data) = item.file_data.take() {
                         let file = each.file.take();
                         let file =
                             file.unwrap_or(item.file.take().unwrap_or(format!("{}.yaml", &uid)));
 
-                        // the file must exists
+
                         each.file = Some(file.clone());
 
                         let path = dirs::profile_path(&file)?;
 
-                        // 覆盖前留一份旧的，新订阅坏了还能找回
+
                         if path.exists() {
                             let bak = path.with_extension("yaml.bak");
                             fs::copy(&path, &bak).with_context(|| {
@@ -271,15 +266,14 @@ impl IProfiles {
         self.save_file()
     }
 
-    /// delete item
-    /// if delete the current then return true
+
     pub fn delete_item(&mut self, uid: String) -> Result<bool> {
         let is_current = self.current.as_deref() == Some(uid.as_str());
 
         let mut items = self.items.take().unwrap_or_default();
         let mut index = None;
 
-        // get the index
+
         for (i, item) in items.iter().enumerate() {
             if item.uid == Some(uid.clone()) {
                 index = Some(i);
@@ -303,9 +297,9 @@ impl IProfiles {
             }
         }
 
-        // delete the original uid
+
         if is_current {
-            // merge/script 是增强项，不能当当前 profile，跳过它们选第一个
+
             self.current = items
                 .iter()
                 .find(|e| !matches!(e.itype.as_deref(), Some("merge") | Some("script")))
@@ -317,7 +311,7 @@ impl IProfiles {
         Ok(is_current)
     }
 
-    /// 获取current指向的配置内容
+
     pub fn current_mapping(&self) -> Result<Mapping> {
         match (self.current.as_ref(), self.items.as_ref()) {
             (Some(current), Some(items)) => {

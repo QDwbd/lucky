@@ -48,7 +48,7 @@ export default function App() {
 
   const navigate = useNavigate();
   const navRef = useRef<HTMLElement>(null);
-  // deep-link subscription waiting for the user to confirm the import
+
   const [pendingSubscribe, setPendingSubscribe] = useState<{
     url: string | null;
     name?: string;
@@ -57,7 +57,7 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      // Esc inside an input/editor/dialog should not close the window
+
       const target = e.target as HTMLElement | null;
       if (
         target?.closest(
@@ -72,7 +72,6 @@ export default function App() {
 
     const unlisteners = [
       listen("verge://refresh-lucky-config", async () => {
-        // the lucky info may be updated
         await getAxios(true);
         mutate("getProxies");
         mutate("getVersion");
@@ -80,10 +79,8 @@ export default function App() {
         mutate("getProviders");
       }),
 
-      // update the verge config
       listen("verge://refresh-verge-config", () => mutate("getVergeConfig")),
 
-      // 设置提示监听
       listen("verge://notice-message", ({ payload }) => {
         const [status, msg] = payload as [string, string];
         switch (status) {
@@ -124,10 +121,7 @@ export default function App() {
         if (url.pathname.startsWith("//")) url.pathname = url.pathname.slice(1);
         switch (url.pathname) {
           case "/subscribe-remote-profile":
-            // a lucky:// link can come from any app or web page:
-            // show the full subscription URL and only continue on confirm
             setPendingSubscribe({
-              // searchParams values are already decoded
               url: url.searchParams.get("url"),
               name: url.searchParams.get("name") ?? undefined,
               desc: url.searchParams.get("desc") ?? undefined,
@@ -158,8 +152,6 @@ export default function App() {
     }
   }, [language]);
 
-  // Show the full nav labels when there is enough room, otherwise switch to
-  // icons only. Never show an ellipsis / truncated label.
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -174,10 +166,9 @@ export default function App() {
       );
       if (labels.length === 0) return;
 
-      // temporarily reveal the labels so their natural width can be measured
       const wasCrowded = nav.classList.contains("nav-crowded");
       if (wasCrowded) nav.classList.remove("nav-crowded");
-      void nav.offsetWidth; // force reflow so labels participate in layout
+      void nav.offsetWidth;
 
       const crowded = labels.some((el) => el.scrollWidth > el.clientWidth + 1);
       nav.classList.toggle("nav-crowded", crowded);
@@ -195,14 +186,12 @@ export default function App() {
     });
     ro.observe(nav);
 
-    // re-measure when the label text changes (e.g. language switch)
     const mo = new MutationObserver(() => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(measure);
     });
     mo.observe(nav, { childList: true, subtree: true, characterData: true });
 
-    // re-measure once the webfonts are ready (label widths may change)
     document.fonts?.ready.then(() => {
       if (!disposed) measure();
     });
@@ -226,7 +215,6 @@ export default function App() {
             if (e.target?.dataset?.windrag) appWindow.startDragging();
           }}
           onContextMenu={(e) => {
-            // keep the context menu in inputs
             const target = e.target as HTMLElement;
             if (!target.closest('input, textarea, [contenteditable="true"]')) {
               e.preventDefault();
@@ -242,7 +230,6 @@ export default function App() {
               <div className="bar__logo">
                 <img src={logoUrl} alt="logo" draggable={false} />
               </div>
-
             </div>
 
             <nav ref={navRef} className="bar__nav" data-windrag>

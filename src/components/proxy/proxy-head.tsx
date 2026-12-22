@@ -37,7 +37,6 @@ export const ProxyHead = (props: Props) => {
   const [autoFocus, setAutoFocus] = useState(false);
 
   useEffect(() => {
-    // fix the focus conflict
     const timer = setTimeout(() => setAutoFocus(true), 100);
     return () => clearTimeout(timer);
   }, []);
@@ -73,7 +72,6 @@ export const ProxyHead = (props: Props) => {
         color="inherit"
         title={t("Delay check")}
         onClick={() => {
-          // Remind the user that it is custom test url
           if (testUrl?.trim() && textState !== "filter") {
             onHeadState({ textState: "url" });
           }

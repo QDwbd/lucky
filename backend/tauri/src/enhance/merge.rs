@@ -15,7 +15,7 @@ const MERGE_FIELDS: [&str; 6] = [
 pub fn use_merge(merge: Mapping, mut config: Mapping) -> Mapping {
     tracing::trace!("original config: {:#?}", config);
     tracing::trace!("merge: {:#?}", merge);
-    // 直接覆盖原字段（merge 先统一小写，prepend/append 也按小写键找）
+
     let merge = use_lowercase(merge);
     merge
         .clone()
@@ -77,7 +77,7 @@ fn test_merge() -> anyhow::Result<()> {
       - 1111
     rules:
       - replace
-    proxy-groups: 
+    proxy-groups:
       - 123781923810
     tun:
       enable: true

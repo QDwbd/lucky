@@ -4,7 +4,6 @@ import { defineConfig } from "vite";
 import monaco from "vite-plugin-monaco-editor";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-// https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
   const isDev = command === "serve";
 

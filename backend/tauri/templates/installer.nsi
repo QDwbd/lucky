@@ -1,8 +1,8 @@
-; This file is copied from https://github.com/tauri-apps/tauri/blob/tauri-v1.5/tooling/bundler/src/bundle/windows/templates/installer.nsi
-; and edit to fit the needs of the project. the latest tauri 2.x has a different base nsi script.
+
+
 
 Unicode true
-; Set the compression algorithm. Default is LZMA.
+
 !if "{{compression}}" == ""
   SetCompressor /SOLID lzma
 !else
@@ -55,7 +55,7 @@ VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 
-; Plugins path, currently exists for linux only
+
 !if "${PLUGINSPATH}" != ""
     !addplugindir "${PLUGINSPATH}"
 !endif
@@ -64,7 +64,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !uninstfinalize '${UNINSTALLERSIGNCOMMAND}'
 !endif
 
-; Handle install mode, `perUser`, `perMachine` or `both`
+
 !if "${INSTALLMODE}" == "perMachine"
   RequestExecutionLevel highest
 !endif
@@ -90,66 +90,54 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !include MultiUser.nsh
 !endif
 
-; installer icon
+
 !if "${INSTALLERICON}" != ""
   !define MUI_ICON "${INSTALLERICON}"
 !endif
 
-; installer sidebar image
+
 !if "${SIDEBARIMAGE}" != ""
   !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
 !endif
 
-; installer header image
+
 !if "${HEADERIMAGE}" != ""
   !define MUI_HEADERIMAGE
   !define MUI_HEADERIMAGE_BITMAP  "${HEADERIMAGE}"
 !endif
 
-; Define registry key to store installer language
+
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "${MANUPRODUCTKEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 
-; Installer pages, must be ordered as they appear
-; 1. Welcome Page
+
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_WELCOME
 
-; 2. License Page (if defined)
+
 !if "${LICENSE}" != ""
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
   !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
 !endif
 
-; 3. Install mode (if it is set to `both`)
+
 !if "${INSTALLMODE}" == "both"
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
   !insertmacro MULTIUSER_PAGE_INSTALLMODE
 !endif
 
 
-; 4. Custom page to ask user if he wants to reinstall/uninstall
-;    only if a previous installtion was detected
 Var ReinstallPageCheck
 Page custom PageReinstall PageLeaveReinstall
 Function PageReinstall
-  ; Uninstall previous WiX installation if exists.
-  ;
-  ; A WiX installer stores the isntallation info in registry
-  ; using a UUID and so we have to loop through all keys under
-  ; `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall`
-  ; and check if `DisplayName` and `Publisher` keys match ${PRODUCTNAME} and ${MANUFACTURER}
-  ;
-  ; This has a potentional issue that there maybe another installation that matches
-  ; our ${PRODUCTNAME} and ${MANUFACTURER} but wasn't installed by our WiX installer,
-  ; however, this should be fine since the user will have to confirm the uninstallation
-  ; and they can chose to abort it if doesn't make sense.
+
+
   StrCpy $0 0
 
   wix_loop:
     EnumRegKey $1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" $0
-    StrCmp $1 "" wix_done ; Exit loop if there is no more keys to loop on
+    StrCmp $1 "" wix_done
     IntOp $0 $0 + 1
     ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
     ReadRegStr $R1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "Publisher"
@@ -163,13 +151,12 @@ Function PageReinstall
     Goto compare_version
   wix_done:
 
-  ; Check if there is an existing installation, if not, abort the reinstall page
+
   ReadRegStr $R0 SHCTX "${UNINSTKEY}" ""
   ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
   ${IfThen} "$R0$R1" == "" ${|} Abort ${|}
 
-  ; Compare this installar version with the existing installation
-  ; and modify the messages presented to the user accordingly
+
   compare_version:
   StrCpy $R4 "$(older)"
   ${If} $R7 == "wix"
@@ -181,21 +168,21 @@ Function PageReinstall
 
   nsis_tauri_utils::SemverCompare "${VERSION}" $R0
   Pop $R0
-  ; Reinstalling the same version
+
   ${If} $R0 == 0
     StrCpy $R1 "$(alreadyInstalledLong)"
     StrCpy $R2 "$(addOrReinstall)"
     StrCpy $R3 "$(uninstallApp)"
     !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(chooseMaintenanceOption)"
     StrCpy $R5 "2"
-  ; Upgrading
+
   ${ElseIf} $R0 == 1
     StrCpy $R1 "$(olderOrUnknownVersionInstalled)"
     StrCpy $R2 "$(uninstallBeforeInstalling)"
     StrCpy $R3 "$(dontUninstall)"
     !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
     StrCpy $R5 "1"
-  ; Downgrading
+
   ${ElseIf} $R0 == -1
     StrCpy $R1 "$(newerVersionInstalled)"
     StrCpy $R2 "$(uninstallBeforeInstalling)"
@@ -225,15 +212,13 @@ Function PageReinstall
 
   ${NSD_CreateRadioButton} 30u 70u -30u 8u $R3
   Pop $R3
-  ; disable this radio button if downgrading and downgrades are disabled
+
   !if "${ALLOWDOWNGRADES}" == "false"
     ${IfThen} $R0 == -1 ${|} EnableWindow $R3 0 ${|}
   !endif
   ${NSD_OnClick} $R3 PageReinstallUpdateSelection
 
-  ; Check the first radio button if this the first time
-  ; we enter this page or if the second button wasn't
-  ; selected the last time we were on this page
+
   ${If} $ReinstallPageCheck != 2
     SendMessage $R2 ${BM_SETCHECK} ${BST_CHECKED} 0
   ${Else}
@@ -254,14 +239,10 @@ FunctionEnd
 Function PageLeaveReinstall
   ${NSD_GetState} $R2 $R1
 
-  ; $R5 holds whether we are reinstalling the same version or not
-  ; $R5 == "1" -> different versions
-  ; $R5 == "2" -> same version
-  ;
-  ; $R1 holds the radio buttons state. its meaning is dependant on the context
-  StrCmp $R5 "1" 0 +2 ; Existing install is not the same version?
-    StrCmp $R1 "1" reinst_uninstall reinst_done ; $R1 == "1", then user chose to uninstall existing version, otherwise skip uninstalling
-  StrCmp $R1 "1" reinst_done ; Same version? skip uninstalling
+
+  StrCmp $R5 "1" 0 +2
+    StrCmp $R1 "1" reinst_uninstall reinst_done
+  StrCmp $R1 "1" reinst_done
 
   reinst_uninstall:
     HideWindow
@@ -278,64 +259,58 @@ Function PageLeaveReinstall
 
     BringToFront
 
-    ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|} ; ExecWait failed, set fake exit code
+    ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|}
 
     ${If} $0 <> 0
     ${OrIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
-      ${If} $0 = 1 ; User aborted uninstaller?
-        StrCmp $R5 "2" 0 +2 ; Is the existing install the same version?
-          Quit ; ...yes, already installed, we are done
+      ${If} $0 = 1
+        StrCmp $R5 "2" 0 +2
+          Quit
         Abort
       ${EndIf}
       MessageBox MB_ICONEXCLAMATION "$(unableToUninstall)"
       Abort
     ${Else}
       StrCpy $0 $R1 1
-      ${IfThen} $0 == '"' ${|} StrCpy $R1 $R1 -1 1 ${|} ; Strip quotes from UninstallString
+      ${IfThen} $0 == '"' ${|} StrCpy $R1 $R1 -1 1 ${|}
       Delete $R1
       RMDir $INSTDIR
     ${EndIf}
   reinst_done:
 FunctionEnd
 
-; 5. Choose install directoy page
+
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_DIRECTORY
 
-; 6. Start menu shortcut page
+
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 Var AppStartMenuFolder
 !insertmacro MUI_PAGE_STARTMENU Application $AppStartMenuFolder
 
-; 7. Installation page
+
 !insertmacro MUI_PAGE_INSTFILES
 
-; 8. Finish page
-;
-; Don't auto jump to finish page after installation page,
-; because the installation page has useful info that can be used debug any issues with the installer.
+
 !define MUI_FINISHPAGE_NOAUTOCLOSE
-; Use show readme button in the finish page as a button create a desktop shortcut
+
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateDesktopShortcut
-; Show run app after installation.
+
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${MAINBINARYNAME}.exe"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_FINISH
 
-; Uninstaller Pages
-; 1. Confirm uninstall page
-; No delete-app-data checkbox: a real uninstall always removes
-; everything, upgrades (/P) keep user data.
+
 Var UninstallPassive
 Var InstallDirIsLucky
 !insertmacro MUI_UNPAGE_CONFIRM
 
-; 2. Uninstalling Page
+
 !insertmacro MUI_UNPAGE_INSTFILES
 
-;Languages
+
 {{#each languages}}
 !insertmacro MUI_LANGUAGE "{{this}}"
 {{/each}}
@@ -375,7 +350,7 @@ Function .onInit
   !insertmacro SetContext
 
   ${If} $INSTDIR == ""
-    ; Set default install location
+
     !if "${INSTALLMODE}" == "perMachine"
       ${If} ${RunningX64}
         !if "${ARCH}" == "x64"
@@ -427,7 +402,7 @@ FunctionEnd
             System::Call 'kernel32::AttachConsole(i -1)i.r0'
             ${If} $0 != 0
               System::Call 'kernel32::GetStdHandle(i -11)i.r0'
-              System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)' ; set red color
+              System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)'
               FileWrite $0 "${Process} is running\n"
             ${EndIf}
             Abort
@@ -449,15 +424,15 @@ Section CheckProcesses
 SectionEnd
 
 Section EarlyChecks
-  ; Abort silent installer if downgrades is disabled
+
   !if "${ALLOWDOWNGRADES}" == "false"
   IfSilent 0 silent_downgrades_done
-    ; If downgrading
+
     ${If} $R0 == -1
       System::Call 'kernel32::AttachConsole(i -1)i.r0'
       ${If} $0 != 0
         System::Call 'kernel32::GetStdHandle(i -11)i.r0'
-        System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)' ; set red color
+        System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)'
         FileWrite $0 "$(silentDowngrades)"
       ${EndIf}
       Abort
@@ -468,7 +443,7 @@ Section EarlyChecks
 SectionEnd
 
 Section WebView2
-  ; Check if Webview2 is already installed and skip this section
+
   ${If} ${RunningX64}
     ReadRegStr $4 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${Else}
@@ -479,7 +454,7 @@ Section WebView2
   StrCmp $4 "" 0 webview2_done
   StrCmp $5 "" 0 webview2_done
 
-  ; Webview2 install modes
+
   !if "${INSTALLWEBVIEW2MODE}" == "downloadBootstrapper"
     Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
     DetailPrint "$(webview2Downloading)"
@@ -499,7 +474,7 @@ Section WebView2
 
   install_webview2:
     DetailPrint "$(installingWebview2)"
-    ; $6 holds the path to the webview2 installer
+
     ExecWait "$6 ${WEBVIEW2INSTALLERARGS} /install" $1
     ${If} $1 == 0
       DetailPrint "$(webview2InstallSuccess)"
@@ -510,55 +485,16 @@ Section WebView2
   webview2_done:
 SectionEnd
 
-; !macro CheckIfAppIsRunning
-;   !if "${INSTALLMODE}" == "currentUser"
-;     nsis_tauri_utils::FindProcessCurrentUser "${MAINBINARYNAME}.exe"
-;   !else
-;     nsis_tauri_utils::FindProcess "${MAINBINARYNAME}.exe"
-;   !endif
-;   Pop $R0
-;   ${If} $R0 = 0
-;       IfSilent kill 0
-;       ${IfThen} $PassiveMode != 1 ${|} MessageBox MB_OKCANCEL "$(appRunningOkKill)" IDOK kill IDCANCEL cancel ${|}
-;       kill:
-;         !if "${INSTALLMODE}" == "currentUser"
-;           nsis_tauri_utils::KillProcessCurrentUser "${MAINBINARYNAME}.exe"
-;         !else
-;           nsis_tauri_utils::KillProcess "${MAINBINARYNAME}.exe"
-;         !endif
-;         Pop $R0
-;         Sleep 500
-;         ${If} $R0 = 0
-;           Goto app_check_done
-;         ${Else}
-;           IfSilent silent ui
-;           silent:
-;             System::Call 'kernel32::AttachConsole(i -1)i.r0'
-;             ${If} $0 != 0
-;               System::Call 'kernel32::GetStdHandle(i -11)i.r0'
-;               System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)' ; set red color
-;               FileWrite $0 "$(appRunning)$\n"
-;             ${EndIf}
-;             Abort
-;           ui:
-;             Abort "$(failedToKillApp)"
-;         ${EndIf}
-;       cancel:
-;         Abort "$(appRunning)"
-;   ${EndIf}
-;   app_check_done:
-; !macroend
 
 Section Install
   SetOutPath $INSTDIR
 
   !insertmacro CheckAllluckyProcesses
-  ; !insertmacro CheckIfAppIsRunning
 
-  ; Copy main executable
+
   File "${MAINBINARYSRCPATH}"
 
-  ; Copy resources
+
   {{#each resources_dirs}}
     CreateDirectory "$INSTDIR\\{{this}}"
   {{/each}}
@@ -566,24 +502,24 @@ Section Install
     File /a "/oname={{this.[1]}}" "{{@key}}"
   {{/each}}
 
-  ; Copy external binaries
+
   {{#each binaries}}
     File /a "/oname={{this}}" "{{@key}}"
   {{/each}}
 
-  ; Create uninstaller
+
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
-  ; Save $INSTDIR in registry for future installations
+
   WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
 
   !if "${INSTALLMODE}" == "both"
-    ; Save install mode to be selected by default for the next installation such as updating
-    ; or when uninstalling
+
+
     WriteRegStr SHCTX "${UNINSTKEY}" $MultiUser.InstallMode 1
   !endif
 
-  ; Registry information for add/remove programs
+
   WriteRegStr SHCTX "${UNINSTKEY}" "DisplayName" "${PRODUCTNAME}"
   WriteRegStr SHCTX "${UNINSTKEY}" "DisplayIcon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\""
   WriteRegStr SHCTX "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
@@ -594,14 +530,12 @@ Section Install
   WriteRegDWORD SHCTX "${UNINSTKEY}" "NoRepair" "1"
   WriteRegDWORD SHCTX "${UNINSTKEY}" "EstimatedSize" "${ESTIMATEDSIZE}"
 
-  ; Create start menu shortcut (GUI)
+
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
     Call CreateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  ; Create shortcuts for silent and passive installers, which
-  ; can be disabled by passing `/NS` flag
-  ; GUI installer has buttons for users to control creating them
+
   IfSilent check_ns_flag 0
   ${IfThen} $PassiveMode == 1 ${|} Goto check_ns_flag ${|}
   Goto shortcuts_done
@@ -612,13 +546,13 @@ Section Install
       Call CreateStartMenuShortcut
   shortcuts_done:
 
-  ; Auto close this page for passive mode
+
   ${IfThen} $PassiveMode == 1 ${|} SetAutoClose true ${|}
 SectionEnd
 
 Function .onInstSuccess
-  ; Check for `/R` flag only in silent and passive installers because
-  ; GUI installer has a toggle for the user to (re)start the app
+
+
   IfSilent check_r_flag 0
   ${IfThen} $PassiveMode == 1 ${|} Goto check_r_flag ${|}
   Goto run_done
@@ -641,19 +575,14 @@ FunctionEnd
 
 Section Uninstall
   !insertmacro CheckAllluckyProcesses
-  ; !insertmacro CheckIfAppIsRunning
 
-  ; /P is passed by the installer when upgrading/reinstalling over an
-  ; existing install: then only the old program files are removed and
-  ; all user data, registrations and the service are kept. A real
-  ; uninstall (no /P) removes everything, unconditionally.
+
   StrCpy $UninstallPassive 0
   ${GetOptions} $CMDLINE "/P" $R0
   IfErrors +2 0
     StrCpy $UninstallPassive 1
 
-  ; Remember whether $INSTDIR really is a lucky install dir before
-  ; deleting anything; the recursive cleanup below only runs then.
+
   StrCpy $InstallDirIsLucky 0
   ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
   ${OrIf} ${FileExists} "$INSTDIR\uninstall.exe"
@@ -661,8 +590,8 @@ Section Uninstall
   ${EndIf}
 
   ${If} $UninstallPassive != 1
-    ; Remove the Windows service if it was installed.
-    ; Errors are ignored: it may not exist, or we may lack admin rights.
+
+
     IfFileExists "$INSTDIR\resources\uninstall-service.exe" 0 +2
       ExecWait '"$INSTDIR\resources\uninstall-service.exe"'
     ExecWait 'sc.exe stop clash-verge-service'
@@ -670,9 +599,8 @@ Section Uninstall
     Sleep 1000
     ExecWait 'sc.exe delete clash-verge-service'
     ExecWait 'sc.exe delete lucky-service'
-    ; Turn the system proxy off if it points at the local core,
-    ; otherwise the machine is left with a dead proxy. AutoConfigURL
-    ; is the user's own PAC setting (lucky only restores it), keep it.
+
+
     ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyServer"
     StrCpy $R1 $R0 10
     ${If} $R1 == "127.0.0.1:"
@@ -680,27 +608,26 @@ Section Uninstall
       DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyServer"
       DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Internet Settings" "ProxyOverride"
     ${EndIf}
-    ; Auto-launch and deep link registrations point at the deleted exe.
-    ; The app writes both under HKCU (auto-launch value name is the exe
-    ; file stem, deep link is HKCU\Software\Classes\lucky).
+
+
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "lucky"
     DeleteRegKey HKCU "Software\Classes\lucky"
   ${EndIf}
 
-  ; Delete the app directory and its content from disk
+
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
 
-  ; Delete resources
+
   {{#each resources}}
     Delete "$INSTDIR\\{{this.[1]}}"
   {{/each}}
 
-  ; Delete external binaries
+
   {{#each binaries}}
     Delete "$INSTDIR\\{{this}}"
   {{/each}}
 
-  ; Delete uninstaller
+
   Delete "$INSTDIR\uninstall.exe"
 
   {{#each resources_ancestors}}
@@ -708,26 +635,20 @@ Section Uninstall
   {{/each}}
   RMDir "$INSTDIR"
 
-  ; Real uninstall: also remove any residual in the install dir
-  ; (portable .config, logs, leftover files). Never on upgrade (/P).
+
   ${If} $UninstallPassive != 1
   ${AndIf} $InstallDirIsLucky == 1
   ${AndIf} $INSTDIR != ""
     RMDir /r /REBOOTOK "$INSTDIR"
   ${EndIf}
 
-  ; Start menu folder name comes from the registry, read it before
-  ; deleting the manufacturer key below. Shell context is still the
-  ; install-mode context here, so SHCTX is this install's hive.
+
   !insertmacro MUI_STARTMENU_GETFOLDER Application $AppStartMenuFolder
   ${If} $AppStartMenuFolder == ""
     StrCpy $AppStartMenuFolder "${PRODUCTNAME}"
   ${EndIf}
 
-  ; Remove registry information for add/remove programs.
-  ; Upgrade (/P): only this install's hive, the new installer rewrites
-  ; it. Real uninstall: both hives, so a previous perUser/perMachine
-  ; install leaves nothing behind either.
+
   ${If} $UninstallPassive == 1
     DeleteRegKey SHCTX "${UNINSTKEY}"
     DeleteRegValue HKCU "${MANUPRODUCTKEY}" "Installer Language"
@@ -740,10 +661,7 @@ Section Uninstall
     DeleteRegKey HKLM "${MANUPRODUCTKEY}"
   ${EndIf}
 
-  ; Remove shortcuts in both contexts: the install may have been
-  ; perUser or perMachine, and the other context may hold leftovers
-  ; from an earlier install. Also the MSI uninstall shortcut and a
-  ; pinned taskbar shortcut (current user only).
+
   SetShellVarContext current
   Delete "$SMPROGRAMS\$AppStartMenuFolder\${MAINBINARYNAME}.lnk"
   Delete "$SMPROGRAMS\$AppStartMenuFolder\Uninstall ${PRODUCTNAME}.lnk"
@@ -757,16 +675,16 @@ Section Uninstall
   Delete "$DESKTOP\${MAINBINARYNAME}.lnk"
   SetShellVarContext current
 
-  ; Delete app data. Real uninstall only, always (no checkbox).
+
   ${If} $UninstallPassive != 1
     SetShellVarContext current
-    ; Tauri app data / WebView2 user data (EBWebView is inside).
+
     RMDir /r /REBOOTOK "$APPDATA\${BUNDLEID}"
     RMDir /r /REBOOTOK "$LOCALAPPDATA\${BUNDLEID}"
-    ; The real config dir: profiles, subscriptions, service files.
+
     RMDir /r /REBOOTOK "$PROFILE\.config\lucky"
-    ; Custom app dir (Settings): only delete known lucky files,
-    ; and only if it really looks like a lucky config dir.
+
+
     ReadRegStr $R0 HKCU "Software\lucky" "AppDir"
     ${If} $R0 != ""
     ${AndIf} ${FileExists} "$R0\verge.yaml"
@@ -787,7 +705,7 @@ Section Uninstall
       Delete "$R0\wintun.dll"
       RMDir "$R0"
     ${EndIf}
-    ; Custom app dir pointer itself.
+
     DeleteRegKey HKCU "Software\lucky"
   ${EndIf}
 
@@ -801,7 +719,7 @@ Function RestorePreviousInstallLocation
   StrCmp $4 "" +2 0
     StrCpy $INSTDIR $4
 FunctionEnd
- 
+
 Function SkipIfPassive
   ${IfThen} $PassiveMode == 1  ${|} Abort ${|}
 FunctionEnd

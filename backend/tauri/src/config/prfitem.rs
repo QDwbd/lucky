@@ -13,41 +13,40 @@ use super::Config;
 pub struct PrfItem {
     pub uid: Option<String>,
 
-    /// profile item type
-    /// enum value: remote | local | script | merge
+
     #[serde(rename = "type")]
     pub itype: Option<String>,
 
-    /// profile name
+
     pub name: Option<String>,
 
-    /// profile file
+
     pub file: Option<String>,
 
-    /// profile description
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub desc: Option<String>,
 
-    /// source url
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
 
-    /// selected information
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected: Option<Vec<PrfSelected>>,
 
-    /// subscription user info
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra: Option<PrfExtra>,
 
-    /// updated time
+
     pub updated: Option<usize>,
 
-    /// some options of the item
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub option: Option<PrfOption>,
 
-    /// the file data
+
     #[serde(skip)]
     pub file_data: Option<String>,
 }
@@ -68,18 +67,16 @@ pub struct PrfExtra {
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
 pub struct PrfOption {
-    /// for `remote` profile's http request
-    /// see issue #13
+
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_agent: Option<String>,
 
-    /// for `remote` profile
-    /// use system proxy
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub with_proxy: Option<bool>,
 
-    /// for `remote` profile
-    /// use self proxy
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub self_proxy: Option<bool>,
 
@@ -103,8 +100,8 @@ impl PrfOption {
 }
 
 impl PrfItem {
-    /// From partial item
-    /// must contain `itype`
+
+
     pub async fn from(item: PrfItem, file_data: Option<String>) -> Result<PrfItem> {
         if item.itype.is_none() {
             bail!("type should not be null");
@@ -139,8 +136,7 @@ impl PrfItem {
         }
     }
 
-    /// ## Local type
-    /// create a new item from name/desc
+
     pub fn from_local(name: String, desc: String, file_data: Option<String>) -> Result<PrfItem> {
         let uid = help::get_uid("l");
         let file = format!("{uid}.yaml");
@@ -160,8 +156,7 @@ impl PrfItem {
         })
     }
 
-    /// ## Remote type
-    /// create a new item from url
+
     #[instrument]
     pub async fn from_url(
         url: &str,
@@ -179,7 +174,7 @@ impl PrfItem {
             .no_proxy()
             .timeout(std::time::Duration::from_secs(30));
 
-        // 使用软件自己的代理
+
         if self_proxy {
             let port = Config::verge()
                 .latest()
@@ -198,7 +193,7 @@ impl PrfItem {
                 builder = builder.proxy(proxy);
             }
         }
-        // 使用系统代理
+
         else if with_proxy {
             if let Ok(p @ Sysproxy { enable: true, .. }) = Sysproxy::get_system_proxy() {
                 let proxy_scheme = format!("http://{}:{}", p.host, p.port);
@@ -229,7 +224,7 @@ impl PrfItem {
         let header = resp.headers();
         tracing::debug!("headers: {:#?}", header);
 
-        // parse the Subscription UserInfo
+
         let extra = match header
             .get("subscription-userinfo")
             .or(header.get("Subscription-Userinfo"))
@@ -248,7 +243,7 @@ impl PrfItem {
             None => None,
         };
 
-        // parse the Content-Disposition
+
         let filename = match header
             .get("content-disposition")
             .or(header.get("Content-Disposition"))
@@ -276,7 +271,7 @@ impl PrfItem {
             None => None,
         };
 
-        // parse the profile-update-interval
+
         let header_option = match header
             .get("profile-update-interval")
             .or(header.get("Profile-Update-Interval"))
@@ -285,7 +280,7 @@ impl PrfItem {
                 tracing::debug!("profile-update-interval: {:?}", value);
                 match value.to_str().unwrap_or("").parse::<u64>() {
                     Ok(val) => val.checked_mul(60).map(|mins| PrfOption {
-                        update_interval: Some(mins), // hour -> min
+                        update_interval: Some(mins),
                         ..PrfOption::default()
                     }),
                     Err(_) => None,
@@ -298,7 +293,7 @@ impl PrfItem {
         let file = format!("{uid}.yaml");
         let name = name.unwrap_or(filename.unwrap_or("Remote File".into()));
 
-        // 订阅文件给个大小上限，别被超大响应撑爆内存
+
         let mut body = Vec::new();
         while let Some(chunk) = resp.chunk().await? {
             body.extend_from_slice(&chunk);
@@ -308,10 +303,10 @@ impl PrfItem {
         }
         let data = String::from_utf8_lossy(&body).into_owned();
 
-        // process the charset "UTF-8 with BOM"
+
         let data = data.trim_start_matches('\u{feff}');
 
-        // check the data whether the valid yaml format
+
         let yaml = serde_yaml::from_str::<Mapping>(data)
             .context("the remote profile data is invalid yaml")?;
 
@@ -328,15 +323,14 @@ impl PrfItem {
             url: Some(url.into()),
             selected: None,
             extra,
-            // 用户导入时选的 option 不能丢，响应头的只用来补空缺
+
             option: PrfOption::merge(header_option, option),
             updated: Some(chrono::Local::now().timestamp() as usize),
             file_data: Some(data.into()),
         })
     }
 
-    /// ## Merge type (enhance)
-    /// create the enhanced item by using `merge` rule
+
     pub fn from_merge(name: String, desc: String) -> Result<PrfItem> {
         let uid = help::get_uid("m");
         let file = format!("{uid}.yaml");
@@ -356,11 +350,10 @@ impl PrfItem {
         })
     }
 
-    /// ## Script type (enhance)
-    /// create the enhanced item by using javascript quick.js
+
     pub fn from_script(name: String, desc: String) -> Result<PrfItem> {
         let uid = help::get_uid("s");
-        let file = format!("{uid}.js"); // js ext
+        let file = format!("{uid}.js");
 
         Ok(PrfItem {
             uid: Some(uid),
@@ -377,7 +370,7 @@ impl PrfItem {
         })
     }
 
-    /// get the file data
+
     pub fn read_file(&self) -> Result<String> {
         if self.file.is_none() {
             bail!("could not find the file");
@@ -388,7 +381,7 @@ impl PrfItem {
         fs::read_to_string(path).context("failed to read the file")
     }
 
-    /// save the file data
+
     pub fn save_file(&self, data: String) -> Result<()> {
         if self.file.is_none() {
             bail!("could not find the file");

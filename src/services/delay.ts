@@ -6,7 +6,6 @@ class DelayManager {
   private cache = new Map<string, [number, number]>();
   private urlMap = new Map<string, string>();
 
-  // 每个item的监听
   private listenerMap = new Map<string, Set<(time: number) => void>>();
 
   setUrl(group: string, url: string) {
@@ -49,7 +48,6 @@ class DelayManager {
     return -1;
   }
 
-  /// 暂时修复provider的节点延迟排序的问题
   getDelayFix(proxy: IProxyItem, group: string) {
     if (!proxy.provider) {
       const delay = this.getDelay(proxy.name, group);
@@ -57,7 +55,6 @@ class DelayManager {
     }
 
     if (proxy.history?.length > 0) {
-      // 0ms以error显示
       return proxy.history[proxy.history.length - 1].delay || 1e6;
     }
     return -1;
@@ -71,7 +68,7 @@ class DelayManager {
       const result = await cmdGetProxyDelay(name, url);
       delay = result.delay;
     } catch {
-      delay = 1e6; // error
+      delay = 1e6;
     }
 
     this.setDelay(name, group, delay);
@@ -82,7 +79,7 @@ class DelayManager {
     const names = nameList.filter(Boolean);
     if (!names.length) return;
     concurrency = Math.max(1, concurrency);
-    // 设置正在延迟测试中
+
     names.forEach((name) => this.setDelay(name, group, -2));
 
     let total = names.length;
@@ -107,7 +104,7 @@ class DelayManager {
   formatDelay(delay: number) {
     if (delay < 0) return "-";
     if (delay > 1e5) return "Error";
-    if (delay >= 10000) return "Timeout"; // 10s
+    if (delay >= 10000) return "Timeout";
     return `${delay}`;
   }
 

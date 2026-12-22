@@ -8,7 +8,6 @@ import { useWebsocket } from "@/hooks/use-websocket";
 
 const MAX_LOG_NUM = 1000;
 
-// setup the log websocket
 export const useLogSetup = () => {
   const { luckyInfo } = useLuckyInfo();
 
@@ -31,8 +30,6 @@ export const useLogSetup = () => {
     if (!enableLog || !server) return;
     let cancelled = false;
 
-    // load history first, then connect, so the snapshot can't
-    // overwrite live logs that arrived in between
     const start = () => {
       if (!cancelled) {
         connect(`ws://${server}/logs?token=${encodeURIComponent(secret)}`);

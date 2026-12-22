@@ -1,6 +1,3 @@
-// default theme setting
-// colors follow LuckyForAndroid: purple accent, flat background,
-// glass cards (see use-custom-theme.ts)
 export const defaultTheme = {
   primary_color: "#6c4cf1",
   secondary_color: "#9d7bff",
@@ -13,7 +10,6 @@ export const defaultTheme = {
   font_family: `"Roboto", "Helvetica", "Arial", sans-serif, "Color Emoji Flags"," Color Emoji"`,
 };
 
-// dark mode
 export const defaultDarkTheme = {
   ...defaultTheme,
   primary_color: "#8b6ff5",

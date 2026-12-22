@@ -14,11 +14,9 @@ use std::collections::{HashMap, HashSet};
 
 type ResultLog = Vec<(String, String)>;
 
-/// Enhance mode
-/// 返回最终配置、该配置包含的键、和script执行的结果
-/// 当前 profile 读失败直接报错，不拿空配置冒充正常（chain/script 失败仍只记日志）
+
 pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
-    // config.yaml 的配置
+
     let lucky_config = { Config::lucky().latest().0.clone() };
 
     let (enable_tun, enable_builtin, enable_filter) = {
@@ -31,13 +29,12 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         )
     };
 
-    // 从profiles里拿东西
+
     let (mut config, chain, valid) = {
         let profiles = Config::profiles();
         let profiles = profiles.latest();
 
-        // 没选当前 profile 时 current_mapping 返回空 Mapping 不报错；
-        // 选了但文件丢失/损坏必须报错，别静默生成空配置覆盖旧运行配置
+
         let current = profiles
             .current_mapping()
             .context("failed to load current profile")?;
@@ -62,15 +59,15 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         (current, chain, valid)
     };
 
-    let mut result_map = HashMap::new(); // 保存脚本日志
-    let mut exists_keys = use_keys(&config); // 保存出现过的keys
+    let mut result_map = HashMap::new();
+    let mut exists_keys = use_keys(&config);
 
     let valid = use_valid_fields(valid);
-    // 主 profile 和 merge/script 一样先转小写，免得 DNS:/Rules: 被过滤丢掉
+
     config = use_lowercase(config);
     config = use_filter(config, &valid, enable_filter);
 
-    // 处理用户的profile
+
     chain.into_iter().for_each(|item| match item.data {
         ChainType::Merge(merge) => {
             exists_keys.extend(use_keys(&merge));
@@ -96,13 +93,13 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
         }
     });
 
-    // 合并默认的config
+
     lucky_config
         .iter()
-        // only guarded fields should be overwritten
+
         .filter(|(k, _)| HANDLE_FIELDS.contains(&k.as_str().unwrap_or_default()))
         .for_each(|(key, value)| {
-            // profile 自己写了 external-ui 就用 profile 的，默认托管只兜底
+
             let k = key.as_str().unwrap_or_default();
             if (k == "external-ui" || k == "external-ui-url") && config.contains_key(key) {
                 return;
@@ -112,7 +109,7 @@ pub fn enhance() -> Result<(Mapping, Vec<String>, HashMap<String, ResultLog>)> {
 
     let lucky_fields = use_lucky_fields();
 
-    // 内建脚本最后跑
+
     if enable_builtin {
         ChainItem::builtin().into_iter().for_each(|item| {
             log::debug!(target: "app", "run builtin script {}", item.uid);

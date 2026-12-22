@@ -16,8 +16,6 @@ export const FileInput = (props: Props) => {
   const [loading, setLoading] = useState(false);
   const [fileName, setFileName] = useState("");
 
-  // use the native dialog from the backend: the webview file input
-  // does not open its dialog on first launch
   const onPickFile = useLockFn(async () => {
     setLoading(true);
     try {

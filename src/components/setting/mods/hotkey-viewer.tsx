@@ -3,12 +3,7 @@ import { NotificationType, useNotification } from "@/hooks/use-notification";
 import { useVerge } from "@/hooks/use-verge";
 import { Typography, styled } from "@mui/material";
 import { useLatest, useLockFn } from "ahooks";
-import {
-  FocusEvent,
-  forwardRef,
-  useImperativeHandle,
-  useState,
-} from "react";
+import { FocusEvent, forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HotkeyInput } from "./hotkey-input";
 
@@ -64,10 +59,9 @@ export const HotkeyViewer = forwardRef<DialogRef>((_props, ref) => {
     },
   }));
 
-  // 检查是否有快捷键重复
   const [duplicateItems, setDuplicateItems] = useState<string[]>([]);
   const isDuplicate = !!duplicateItems.length;
-  // duplicate means the same whole combo, sharing a modifier is fine
+
   const findDuplicates = (map: Record<string, string[]>) => {
     const seen = new Map<string, string>();
     const dup: string[] = [];
@@ -118,7 +112,7 @@ export const HotkeyViewer = forwardRef<DialogRef>((_props, ref) => {
       setDuplicateItems(dup);
       return;
     }
-    // keep the dialog (and the edits) open when saving fails
+
     saveState().then((ok) => {
       if (ok) setOpen(false);
     });

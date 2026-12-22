@@ -169,8 +169,6 @@ export async function openWebUrl(url: string) {
   return invoke<void>("open_web_url", { url });
 }
 
-/// service mode
-
 export async function checkService() {
   try {
     const result = await invoke<any>("check_service");

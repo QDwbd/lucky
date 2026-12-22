@@ -4,8 +4,6 @@ import { getLuckyInfo } from "./cmds";
 let axiosIns: AxiosInstance = null!;
 let axiosSeq = 0;
 
-/// initialize some information
-/// enable force update axiosIns
 export const getAxios = async (force: boolean = false) => {
   if (axiosIns && !force) return axiosIns;
   const seq = ++axiosSeq;
@@ -19,7 +17,6 @@ export const getAxios = async (force: boolean = false) => {
     if (info?.server) {
       server = info.server;
 
-      // compatible width `external-controller`
       if (server.startsWith(":")) server = `127.0.0.1${server}`;
       else if (/^\d+$/.test(server)) server = `127.0.0.1:${server}`;
     }
@@ -32,12 +29,11 @@ export const getAxios = async (force: boolean = false) => {
     timeout: 15000,
   });
   instance.interceptors.response.use((r) => r.data);
-  // only cache a usable instance, and only if no newer call superseded us
+
   if (server && seq === axiosSeq) axiosIns = instance;
   return instance;
 };
 
-/// Get Version
 export const getVersion = async () => {
   const instance = await getAxios();
   return instance.get("/version") as Promise<{
@@ -47,26 +43,22 @@ export const getVersion = async () => {
   }>;
 };
 
-/// Get current base configs
 export const getLuckyConfig = async () => {
   const instance = await getAxios();
   return instance.get("/configs") as Promise<IConfigData>;
 };
 
-/// Update current configs
 export const updateConfigs = async (config: Partial<IConfigData>) => {
   const instance = await getAxios();
   return instance.patch("/configs", config);
 };
 
-/// Get current rules
 export const getRules = async () => {
   const instance = await getAxios();
   const response = await instance.get<any, any>("/rules");
   return response?.rules as IRuleItem[];
 };
 
-// get proxy providers
 export const getProviders = async () => {
   const instance = await getAxios();
   const response = await instance.get<any, any>("/providers/proxies");
@@ -92,7 +84,6 @@ export type IProxies = {
   proxies: IProxyItem[];
 };
 
-// proxy providers health check
 export const providerHealthCheck = async (name: string) => {
   const instance = await getAxios();
   return instance.get(
@@ -106,13 +97,11 @@ export const getConnections = async () => {
   return result as any as IConnections;
 };
 
-// Close specific connection
 export const deleteConnection = async (id: string) => {
   const instance = await getAxios();
   await instance.delete<any, any>(`/connections/${encodeURIComponent(id)}`);
 };
 
-// Close all connections
 export const closeAllConnections = async () => {
   const instance = await getAxios();
   await instance.delete<any, any>(`/connections`);
@@ -128,7 +117,6 @@ export interface ProviderRules {
   vehicleType: string;
 }
 
-// Get rule providers
 export const getRulesProviders = async () => {
   const instance = await getAxios();
   const response = await instance.get<any, any>("/providers/rules");

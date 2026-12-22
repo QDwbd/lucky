@@ -64,7 +64,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
 
   const [url, setUrl] = useState("");
-  // default on, same as the old hardcoded with_proxy: true; not persisted
+
   const [importWithProxy, setImportWithProxy] = useState(true);
   const [activating, setActivating] = useState("");
   const [loading, setLoading] = useState(false);
@@ -92,7 +92,6 @@ export default function ProfilePage() {
   const viewerRef = useRef<ProfileViewerRef>(null);
   const configRef = useRef<DialogRef>(null);
 
-  // distinguish type
   const { regularItems, enhanceItems } = useMemo(() => {
     const items = profiles.items || [];
     const chain = profiles.chain || [];
@@ -114,7 +113,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (location.state?.subscribe) {
       viewerRef.current?.create();
-      // clear it so coming back to this page doesn't reopen the dialog
+
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location]);
@@ -126,7 +125,6 @@ export default function ProfilePage() {
       type: NotificationType.Error,
     });
 
-  // restore saved proxy selections; core may need a moment after switching
   const runActivate = async () => {
     for (let i = 0; i < 5; i++) {
       try {
@@ -157,7 +155,6 @@ export default function ProfilePage() {
       const newProfiles = await getProfiles();
       mutate("getProfiles", newProfiles);
 
-      // the profile that was just imported, not the first remote in the list
       const imported =
         newProfiles.items?.find((e) => !beforeUids.has(e.uid)) ||
         newProfiles.items?.find((e) => e.url === importUrl);
@@ -188,7 +185,7 @@ export default function ProfilePage() {
 
   const onSelect = useLockFn(async (current: string, force: boolean) => {
     if (!force && current === profiles.current) return;
-    // 避免大多数情况下loading态闪烁
+
     const reset = setTimeout(() => setActivating(current), 100);
     try {
       await patchProfiles({ current });
@@ -293,13 +290,12 @@ export default function ProfilePage() {
     }
   });
 
-  // 更新所有配置
   const [loadingCache, setLoadingCache] = useRecoilState(atomLoadingCache);
   const onUpdateAll = useLockFn(async () => {
     const throttleMutate = throttle(mutateProfiles, 2000, {
       trailing: true,
     });
-    // 获取没有正在更新的配置
+
     const items = regularItems.filter(
       (e) => e.type === "remote" && !loadingCache[e.uid],
     );

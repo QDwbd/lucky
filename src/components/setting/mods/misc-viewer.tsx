@@ -56,9 +56,7 @@ export const MiscViewer = forwardRef<DialogRef>((_props, ref) => {
         default_latency_test: values.defaultLatencyTest,
         lucky_tray_selector: values.luckyTraySelector,
       });
-      // lucky fields / builtin enhanced only take effect on regenerate;
-      // the settings above are already saved, so a regenerate failure
-      // is reported but must not look like the save itself failed
+
       try {
         await enhanceProfiles();
       } catch (err: any) {

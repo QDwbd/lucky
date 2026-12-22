@@ -2,7 +2,7 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
   xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
   <Fragment>
-    <!-- close lucky processes while install-->
+
     <util:CloseApplication Id="luckyCloseApp" Target="lucky.exe" CloseMessage="yes" RebootPrompt="no" TerminateProcess="1">
     </util:CloseApplication>
   </Fragment>

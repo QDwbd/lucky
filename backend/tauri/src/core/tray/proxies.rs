@@ -26,11 +26,11 @@ async fn loop_task() {
             let guard = ProxiesGuard::global().read();
             if guard.updated_at() == 0 {
                 error!("proxies not updated yet!!!!");
-                // TODO: add a error dialog or notification, and panic?
+
             }
 
         }
-        tokio::time::sleep(tokio::time::Duration::from_secs(10)).await; // TODO: add a config to control the interval
+        tokio::time::sleep(tokio::time::Duration::from_secs(10)).await;
     }
 }
 
@@ -48,11 +48,11 @@ enum TrayUpdateType {
 struct TrayProxyItem {
     current: Option<String>,
     all: Vec<String>,
-    r#type: String, // TODO: 转成枚举
+    r#type: String,
 }
 type TrayProxies = IndexMap<String, TrayProxyItem>;
 
-/// Convert raw proxies to tray proxies
+
 fn to_tray_proxies(mode: &str, raw_proxies: &Proxies) -> TrayProxies {
     let mut tray_proxies = TrayProxies::new();
     if matches!(mode, "global" | "rule" | "script") {
@@ -82,11 +82,11 @@ fn to_tray_proxies(mode: &str, raw_proxies: &Proxies) -> TrayProxies {
 }
 
 fn diff_proxies(old_proxies: &TrayProxies, new_proxies: &TrayProxies) -> TrayUpdateType {
-    // 1. check if the length of two map is different
+
     if old_proxies.len() != new_proxies.len() {
         return TrayUpdateType::Full;
     }
-    // 2. check if the group matching
+
     let group_matching = new_proxies
         .keys()
         .cloned()
@@ -98,17 +98,17 @@ fn diff_proxies(old_proxies: &TrayProxies, new_proxies: &TrayProxies) -> TrayUpd
     if group_matching != old_proxies.len() {
         return TrayUpdateType::Full;
     }
-    // 3. start checking the group content
+
     let mut actions = Vec::new();
     for (group, item) in new_proxies.iter() {
-        let old_item = old_proxies.get(group).unwrap(); // safe to unwrap
+        let old_item = old_proxies.get(group).unwrap();
 
-        // check if the length of all list is different
+
         if item.all.len() != old_item.all.len() {
             return TrayUpdateType::Full;
         }
 
-        // first diff the all list
+
         let all_matching = item
             .all
             .iter()
@@ -118,11 +118,11 @@ fn diff_proxies(old_proxies: &TrayProxies, new_proxies: &TrayProxies) -> TrayUpd
         if all_matching != old_item.all.len() {
             return TrayUpdateType::Full;
         }
-        // then diff the current
+
         if item.current != old_item.current {
             match (old_item.current.clone(), item.current.clone()) {
                 (Some(from), Some(to)) => actions.push((group.clone(), from, to)),
-                // 有一边是空的就整表刷新，别 unwrap
+
                 _ => return TrayUpdateType::Full,
             }
         }
@@ -162,7 +162,7 @@ pub async fn proxies_updated_receiver() {
                         continue;
                     }
                 }
-                // Do diff check
+
                 let mode = crate::utils::config::get_current_lucky_mode();
                 let current_tray_proxies =
                     to_tray_proxies(mode.as_str(), ProxiesGuard::global().read().inner());
@@ -258,7 +258,7 @@ mod platform_impl {
         if !is_tray_selector_enabled {
             return menu;
         }
-        // TODO: support submenu
+
         menu = menu.add_native_item(SystemTrayMenuItem::Separator);
         let proxies = ProxiesGuard::global().read().inner().to_owned();
         let mode = crate::utils::config::get_current_lucky_mode();
@@ -317,11 +317,11 @@ impl SystemTrayMenuProxiesExt for SystemTrayMenu {
 #[instrument]
 pub fn on_system_tray_event(event: &str) {
     if !event.starts_with("select_proxy_") {
-        return; // bypass non-select event
+        return;
     }
     let parts: Vec<&str> = event.split('_').collect();
     if parts.len() != 4 {
-        return; // bypass invalid event
+        return;
     }
 
     let group = match base64_standard.decode(parts[2]).map(String::from_utf8) {
@@ -332,13 +332,13 @@ pub fn on_system_tray_event(event: &str) {
         Ok(Ok(name)) => name,
         _ => return,
     };
-    // 别在托盘事件里 block_on 冻住界面
+
     tauri::async_runtime::spawn(async move {
         match ProxiesGuard::global().select_proxy(&group, &name).await {
             Ok(_) => {
                 debug!("select proxy success: {} {}", group, name);
-                // 和前端选节点一样落盘 selected，免得重启/切 profile 后被旧记录盖回去
-                // 托盘里 global 组键是小写，前端 selected 里存的是 GLOBAL
+
+
                 let group_name = if group == "global" {
                     "GLOBAL".to_string()
                 } else {

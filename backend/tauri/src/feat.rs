@@ -1,9 +1,6 @@
-//！
-//! feat mod 里的函数主要用于
-//! - hotkey 快捷键
-//! - timer 定时器
-//! - cmds 页面调用
-//!
+
+
+
 use crate::{
     config::*,
     core::*,
@@ -14,7 +11,7 @@ use anyhow::{bail, Result};
 use serde_yaml::{Mapping, Value};
 use wry::application::clipboard::Clipboard;
 
-// 开关面板
+
 pub fn toggle_dashboard() {
     let handle = handle::Handle::global();
     let app_handle = handle.app_handle.lock();
@@ -26,7 +23,7 @@ pub fn toggle_dashboard() {
     }
 }
 
-// 重启lucky
+
 pub fn restart_lucky_core() {
     tauri::async_runtime::spawn(async {
         match CoreManager::global().run_core().await {
@@ -42,7 +39,7 @@ pub fn restart_lucky_core() {
     });
 }
 
-// 切换模式 rule/global/direct/script mode
+
 pub fn change_lucky_mode(mode: String) {
     let mut mapping = Mapping::new();
     mapping.insert(Value::from("mode"), mode.clone().into());
@@ -52,12 +49,12 @@ pub fn change_lucky_mode(mode: String) {
 
         match crate::core::lucky::api::patch_configs(&mapping).await {
             Ok(_) => {
-                // 更新配置
+
                 Config::lucky().data().patch_config(mapping);
 
                 if Config::lucky().data().save_config().is_ok() {
                     handle::Handle::refresh_lucky();
-                    // 切模式后托盘分组会变（global 组出现/消失），要整表刷新
+
                     log_err!(handle::Handle::update_systray());
                 }
             }
@@ -68,11 +65,11 @@ pub fn change_lucky_mode(mode: String) {
         }
     });
 
-    // refresh proxies
+
     update_proxies_buff(Some(rx));
 }
 
-// 切换系统代理
+
 pub fn toggle_system_proxy() {
     let enable = Config::verge().latest().enable_system_proxy;
     let enable = enable.unwrap_or(false);
@@ -90,7 +87,7 @@ pub fn toggle_system_proxy() {
     });
 }
 
-// 打开系统代理
+
 pub fn enable_system_proxy() {
     tauri::async_runtime::spawn(async {
         match patch_verge(IVerge {
@@ -105,7 +102,7 @@ pub fn enable_system_proxy() {
     });
 }
 
-// 关闭系统代理
+
 pub fn disable_system_proxy() {
     tauri::async_runtime::spawn(async {
         match patch_verge(IVerge {
@@ -120,7 +117,7 @@ pub fn disable_system_proxy() {
     });
 }
 
-// 切换tun模式
+
 pub fn toggle_tun_mode() {
     let enable = Config::verge().data().enable_tun_mode;
     let enable = enable.unwrap_or(false);
@@ -138,7 +135,7 @@ pub fn toggle_tun_mode() {
     });
 }
 
-// 打开tun模式
+
 pub fn enable_tun_mode() {
     tauri::async_runtime::spawn(async {
         match patch_verge(IVerge {
@@ -153,7 +150,7 @@ pub fn enable_tun_mode() {
     });
 }
 
-// 关闭tun模式
+
 pub fn disable_tun_mode() {
     tauri::async_runtime::spawn(async {
         match patch_verge(IVerge {
@@ -168,11 +165,11 @@ pub fn disable_tun_mode() {
     });
 }
 
-/// 修改lucky的配置
+
 pub async fn patch_lucky(patch: Mapping) -> Result<()> {
     let _guard = crate::config::patch_lock().lock().await;
 
-    // 先校验前端传的值，非法就直接报错，别把 draft 弄脏
+
     if let Some(port) = patch.get("mixed-port") {
         match port.as_u64() {
             Some(port) if port > 0 && port <= 65535 => {}
@@ -183,8 +180,8 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
         let external_controller = external_controller
             .as_str()
             .ok_or_else(|| anyhow::anyhow!("invalid external-controller"))?;
-        // 和 guard_server_ctrl 的解析对齐：IP:port、:port、localhost:port，端口不能为 0
-        // 其他主机名 guard 解析不了会回退 127.0.0.1:9090，这里直接报错
+
+
         let valid = match external_controller.parse::<std::net::SocketAddr>() {
             Ok(addr) => addr.port() != 0,
             Err(_) => match external_controller
@@ -211,7 +208,7 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
                     .latest()
                     .verge_mixed_port
                     .unwrap_or(Config::lucky().data().get_mixed_port());
-            // 检查端口占用
+
             if changed {
                 if let Some(port) = mixed_port.unwrap().as_u64() {
                     if !port_scanner::local_port_available(port as u16) {
@@ -222,13 +219,13 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
             }
         };
 
-        // 检测 external-controller port 是否修改
+
         if let Some(external_controller) = patch
             .get("external-controller")
             .and_then(|value| value.as_str())
         {
-            // 和 server 地址比（0.0.0.0 不能和 client 的 127.0.0.1 比，永远判改动）；
-            // 先归一化，localhost:9090 和 127.0.0.1:9090 算同一个
+
+
             let current = ILuckyTemp::guard_server_ctrl(&Config::lucky().data().0);
             let mut map = Mapping::new();
             map.insert("external-controller".into(), external_controller.into());
@@ -241,17 +238,17 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
                 let current_port = current
                     .rsplit_once(':')
                     .and_then(|(_, port)| port.parse::<u16>().ok());
-                // 只改主机、端口没变时端口正被当前内核占着，别误报占用
+
                 if current_port != Some(port) {
                     let strategy = Config::verge()
                         .latest()
                         .get_external_controller_port_strategy();
-                    get_lucky_external_port(&strategy, port)?; // Do a check
+                    get_lucky_external_port(&strategy, port)?;
                 }
             }
         }
 
-        // 激活配置
+
         if mixed_port.is_some()
             || patch.get("secret").is_some()
             || patch.get("external-controller").is_some()
@@ -261,13 +258,13 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
             handle::Handle::refresh_lucky();
         }
 
-        // 更新系统代理
+
         if mixed_port.is_some() {
             log_err!(sysopt::Sysopt::global().init_sysproxy());
         }
 
         if patch.get("mode").is_some() {
-            // 同上，整表刷新托盘分组（mode 在 draft 里，latest() 能读到）
+
             log_err!(handle::Handle::update_systray());
         }
 
@@ -288,8 +285,7 @@ pub async fn patch_lucky(patch: Mapping) -> Result<()> {
     }
 }
 
-/// 修改verge的配置
-/// 一般都是一个个的修改
+
 pub async fn patch_verge(patch: IVerge) -> Result<()> {
     let _guard = crate::config::patch_lock().lock().await;
     Config::verge().draft().patch_config(patch.clone());
@@ -364,10 +360,9 @@ pub async fn patch_verge(patch: IVerge) -> Result<()> {
     }
 }
 
-/// 更新某个profile
-/// 如果更新当前配置就激活配置
+
 pub async fn update_profile(uid: String, option: Option<PrfOption>) -> Result<()> {
-    // 串行更新，免得定时和手动同时更新同一订阅时互相覆盖/恢复旧文件
+
     static UPDATE_LOCK: std::sync::OnceLock<tokio::sync::Mutex<()>> = std::sync::OnceLock::new();
     let _guard = UPDATE_LOCK
         .get_or_init(|| tokio::sync::Mutex::new(()))
@@ -380,7 +375,7 @@ pub async fn update_profile(uid: String, option: Option<PrfOption>) -> Result<()
         let is_remote = item.itype.as_ref().map_or(false, |s| s == "remote");
 
         if !is_remote {
-            None // 直接更新
+            None
         } else if item.url.is_none() {
             bail!("failed to get the profile item url");
         } else {
@@ -388,7 +383,7 @@ pub async fn update_profile(uid: String, option: Option<PrfOption>) -> Result<()
         }
     };
 
-    // 先记下旧文件内容，新订阅校验不过就恢复，免得把好配置覆盖坏
+
     let old_file = {
         let profiles = Config::profiles();
         let profiles = profiles.latest();
@@ -428,7 +423,7 @@ pub async fn update_profile(uid: String, option: Option<PrfOption>) -> Result<()
     Ok(())
 }
 
-/// 更新配置
+
 async fn update_core_config() -> Result<()> {
     match CoreManager::global().update_config().await {
         Ok(_) => {
@@ -443,7 +438,7 @@ async fn update_core_config() -> Result<()> {
     }
 }
 
-/// copy env variable
+
 pub fn copy_lucky_env(option: &str) {
     let port = { Config::verge().latest().verge_mixed_port.unwrap_or(7890) };
     let http_proxy = format!("http://127.0.0.1:{}", port);

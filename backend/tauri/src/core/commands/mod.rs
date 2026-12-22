@@ -59,7 +59,7 @@ pub fn parse() -> anyhow::Result<()> {
         drop(guard);
         std::process::exit(0);
     }
-    Ok(()) // bypass
+    Ok(())
 }
 
 mod handler {
@@ -84,7 +84,7 @@ mod handler {
             anyhow::bail!("target path is the current home dir");
         }
 
-        // 1. waiting for app exited
+
         println!("waiting for app exited.");
         let placeholder = dirs::get_single_instance_placeholder();
         let mut single_instance: single_instance::SingleInstance;
@@ -97,7 +97,7 @@ mod handler {
             thread::sleep(Duration::from_secs(1));
         }
 
-        // 2. kill all related processes.
+
         let related_names = [
             "clash-verge-service",
             "lucky-service",
@@ -110,9 +110,9 @@ mod handler {
         'outer: for process in sys.processes().values() {
             let mut process_name = process.name();
             if process_name.ends_with(".exe") {
-                process_name = &process_name[..process_name.len() - 4]; // remove .exe
+                process_name = &process_name[..process_name.len() - 4];
             }
-            // 只杀和本程序同一目录的，别误杀其他软件的同名进程
+
             let same_dir = match (process.exe(), app_dir) {
                 (Some(exe), Some(dir)) => exe.parent() == Some(dir),
                 _ => false,
@@ -131,11 +131,11 @@ mod handler {
             }
         }
 
-        // 3. do config migrate and update the registry.
+
         utils::init::do_config_migration(&current_home_dir, &target_home_dir)?;
         utils::winreg::set_app_dir(target_home_dir.as_path())?;
         println!("migration finished. starting application...");
-        drop(single_instance); // release single instance lock
+        drop(single_instance);
 
         let app_path = current_exe()?;
         thread::spawn(move || {

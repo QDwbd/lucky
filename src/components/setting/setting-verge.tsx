@@ -54,8 +54,8 @@ const SettingVerge = ({ onError }: Props) => {
   const changeAppDir = useLockFn(async () => {
     setChangingAppDir(true);
     try {
-      const selected = await open({ directory: true, multiple: false }); // TODO: use current app dir as defaultPath
-      if (!selected) return; // user cancelled the selection
+      const selected = await open({ directory: true, multiple: false });
+      if (!selected) return;
       if (Array.isArray(selected)) {
         useMessage(t("Multiple directories are not supported"), {
           title: t("Error"),

@@ -126,7 +126,7 @@ const BaseDialogTransition = React.forwardRef(function BaseDialogTransition(
                   opacity: 1,
                   visibility: "visible",
                 },
-                // TODO: 也许 framer motion 就不会产生这个，手动设定一下。等弄清楚了再说。
+
                 tabIndex: -1,
                 ref: ref,
               },

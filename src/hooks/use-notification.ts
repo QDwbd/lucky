@@ -16,7 +16,7 @@ const checkPermission = async () => {
   if (!permissionGranted) {
     permissionGranted = await isPermissionGranted();
   }
-  // ask at most once, don't nag on every notification
+
   if (!permissionGranted && !permissionRequested) {
     permissionRequested = true;
     const permission = await requestPermission();
@@ -52,11 +52,9 @@ export const useNotification = async ({
     }
     granted = portable || (await checkPermission());
   } catch {
-    // notification plumbing failed: fall back to the in-app notice below
     portable = true;
   }
   if (portable || !granted) {
-    // fallback to mui notification
     Notice[type](`${title} ${body ? `: ${body}` : ""}`);
     return;
   }

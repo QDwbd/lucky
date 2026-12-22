@@ -29,10 +29,9 @@ pub struct JsonResponse {
     pub data: Option<ResponseBody>,
 }
 
-/// Install the lucky Service
-/// 该函数应该在协程或者线程中执行，避免UAC弹窗阻塞主线程
+
 pub async fn install_service() -> Result<()> {
-    // UAC 弹窗会阻塞，放阻塞线程里跑
+
     tokio::task::spawn_blocking(install_service_blocking)
         .await
         .map_err(|err| anyhow::anyhow!("{err}"))?
@@ -66,8 +65,7 @@ fn install_service_blocking() -> Result<()> {
     Ok(())
 }
 
-/// Uninstall the lucky Service
-/// 该函数应该在协程或者线程中执行，避免UAC弹窗阻塞主线程
+
 pub async fn uninstall_service() -> Result<()> {
     tokio::task::spawn_blocking(uninstall_service_blocking)
         .await
@@ -102,7 +100,7 @@ fn uninstall_service_blocking() -> Result<()> {
     Ok(())
 }
 
-/// check the windows service status
+
 pub async fn check_service() -> Result<JsonResponse> {
     let url = format!("{SERVICE_URL}/get_clash");
     let response = reqwest::ClientBuilder::new()
@@ -120,7 +118,7 @@ pub async fn check_service() -> Result<JsonResponse> {
     Ok(response)
 }
 
-/// start the lucky by service
+
 pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
     let status = check_service().await?;
 
@@ -145,7 +143,7 @@ pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
     let config_file = dirs::path_to_str(config_file)?;
 
     let mut map = HashMap::new();
-    // TODO: confirm the backend service logic
+
     let core_type = lucky_core.to_string();
     map.insert("core_type", core_type.as_str());
     map.insert("bin_path", bin_path);
@@ -173,7 +171,7 @@ pub(super) async fn run_core_by_service(config_file: &PathBuf) -> Result<()> {
     Ok(())
 }
 
-/// stop the lucky by service
+
 pub(super) async fn stop_core_by_service() -> Result<()> {
     let url = format!("{SERVICE_URL}/stop_clash");
     let res = reqwest::ClientBuilder::new()

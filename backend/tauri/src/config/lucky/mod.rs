@@ -43,88 +43,86 @@ impl std::fmt::Display for LuckyCore {
     }
 }
 
-/// ### `verge.yaml` schema
+
 #[derive(Default, Debug, Clone, Deserialize, Serialize)]
 pub struct IVerge {
-    /// app log level
-    /// silent | error | warn | info | debug | trace
+
+
     pub app_log_level: Option<logging::LoggingLevel>,
 
-    // i18n
+
     pub language: Option<String>,
 
-    /// enable traffic graph default is true
+
     pub traffic_graph: Option<bool>,
 
-    /// show memory info (only for Lucky Meta)
+
     pub enable_memory_usage: Option<bool>,
 
-    /// page transition animation, default is `slide`
+
     pub page_transition_animation: Option<String>,
 
-    /// lucky tun mode
+
     pub enable_tun_mode: Option<bool>,
 
-    /// windows service mode
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enable_service_mode: Option<bool>,
 
-    /// can the app auto startup
+
     pub enable_auto_launch: Option<bool>,
 
-    /// not show the window on launch
+
     pub enable_silent_start: Option<bool>,
 
-    /// set system proxy
+
     pub enable_system_proxy: Option<bool>,
 
-    /// enable proxy guard
+
     pub enable_proxy_guard: Option<bool>,
 
-    /// set system proxy bypass
+
     pub system_proxy_bypass: Option<String>,
 
-    /// proxy guard duration
+
     pub proxy_guard_duration: Option<u64>,
 
-    /// theme setting
+
     pub theme_setting: Option<IVergeTheme>,
 
-    /// web ui list
+
     pub web_ui_list: Option<Vec<String>>,
 
-    /// lucky core path
+
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(alias = "clash_core")]
     pub lucky_core: Option<LuckyCore>,
 
-    /// hotkey map
-    /// format: {func},{key}
+
     pub hotkeys: Option<Vec<String>>,
 
-    /// 切换代理时自动关闭连接
+
     pub auto_close_connection: Option<bool>,
 
-    /// 默认的延迟测试连接
+
     pub default_latency_test: Option<String>,
 
-    /// 支持关闭字段过滤，避免meta的新字段都被过滤掉，默认为真
+
     #[serde(alias = "enable_clash_fields")]
     pub enable_lucky_fields: Option<bool>,
 
-    /// 是否使用内部的脚本支持，默认为真
+
     pub enable_builtin_enhanced: Option<bool>,
 
-    /// proxy 页面布局 列数
+
     pub proxy_layout_column: Option<i32>,
 
-    /// 日志清理
-    /// 分钟数； 0 为不清理
+
     #[deprecated(note = "use `max_log_files` instead")]
     pub auto_log_clean: Option<i64>,
-    /// 日记轮转时间，单位：天
+
     pub max_log_files: Option<usize>,
-    /// window size and position
+
     #[deprecated(note = "use `window_size_state` instead")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window_size_position: Option<Vec<f64>>,
@@ -132,17 +130,17 @@ pub struct IVerge {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window_size_state: Option<WindowState>,
 
-    /// 是否启用随机端口
+
     pub enable_random_port: Option<bool>,
 
-    /// verge mixed port 用于覆盖 lucky 的 mixed port
+
     pub verge_mixed_port: Option<u16>,
 
-    /// Lucky 相关策略
+
     #[serde(alias = "clash_strategy")]
     pub lucky_strategy: Option<LuckyStrategy>,
 
-    /// 是否启用代理托盘选择
+
     #[serde(alias = "clash_tray_selector")]
     pub lucky_tray_selector: Option<bool>,
 }
@@ -174,10 +172,10 @@ pub struct IVergeTheme {
 
     pub page_transition_duration: Option<f64>,
 
-    /// theme mode: light | dark | system
+
     pub theme_mode: Option<String>,
 
-    /// custom global background image path (local file)
+
     pub background_image: Option<String>,
 
 }
@@ -226,19 +224,18 @@ impl IVerge {
             enable_builtin_enhanced: Some(true),
             enable_lucky_fields: Some(true),
             page_transition_animation: Some("slide".into()),
-            max_log_files: Some(7), // 7 days
+            max_log_files: Some(7),
             lucky_tray_selector: Some(true),
             ..Self::default()
         }
     }
 
-    /// Save IVerge App Config
+
     pub fn save_file(&self) -> Result<()> {
         help::save_yaml(&dirs::verge_path()?, &self, Some("# lucky Config"))
     }
 
-    /// patch verge config
-    /// only save to file
+
     pub fn patch_config(&mut self, patch: IVerge) {
         macro_rules! patch {
             ($key: tt) => {

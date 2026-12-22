@@ -19,7 +19,7 @@ pub fn get_app_dir() -> Result<Option<PathBuf>> {
     };
     let path: String = match key.get_value("AppDir") {
         Ok(path) => path,
-        // 键在但值被删了就当没设置，回退默认目录
+
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.into()),
     };

@@ -22,7 +22,7 @@ export const ControllerViewer = forwardRef<DialogRef>((_props, ref) => {
   const { luckyInfo, patchInfo } = useLuckyInfo();
   const { verge, patchVerge } = useVerge();
   const [controller, setController] = useState(luckyInfo?.server || "");
-  // snapshot at open: displayed server vs original bind (may be 0.0.0.0:port)
+
   const [opened, setOpened] = useState<{ server: string; bind: string } | null>(
     null,
   );
@@ -62,8 +62,7 @@ export const ControllerViewer = forwardRef<DialogRef>((_props, ref) => {
       await patchVerge({
         lucky_strategy: { external_controller_port_strategy: portStrategy },
       });
-      // the dialog shows 127.0.0.1 for a 0.0.0.0/[::] bind; saving that
-      // back would drop the LAN bind, so restore the original bind host
+
       const trimmed = controller.trim();
       let externalController = trimmed;
       if (opened?.bind && trimmed === opened.server) {

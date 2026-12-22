@@ -3,15 +3,15 @@ import { useRef, useEffect } from "react";
 type WsMsgFn = (event: MessageEvent<any>) => void;
 
 interface WsOptions {
-  errorCount?: number; // default is 5
-  retryInterval?: number; // default is 2500
+  errorCount?: number;
+  retryInterval?: number;
   onError?: () => void;
 }
 
 export const useWebsocket = (onMessage: WsMsgFn, options?: WsOptions) => {
   const wsRef = useRef<WebSocket | null>(null);
   const timerRef = useRef<number | null>(null);
-  // bumped on every connect/disconnect so stale sockets/timers do nothing
+
   const genRef = useRef(0);
 
   const disconnect = () => {
@@ -42,7 +42,7 @@ export const useWebsocket = (onMessage: WsMsgFn, options?: WsOptions) => {
       ws.addEventListener("open", () => {
         retries = options?.errorCount ?? 5;
       });
-      // an "error" event is always followed by "close", retry there only
+
       ws.addEventListener("close", () => {
         if (gen !== genRef.current || wsRef.current !== ws) return;
         wsRef.current = null;
@@ -59,7 +59,6 @@ export const useWebsocket = (onMessage: WsMsgFn, options?: WsOptions) => {
   };
 
   useEffect(() => {
-    // Cleanup on component unmount
     return () => {
       disconnect();
     };

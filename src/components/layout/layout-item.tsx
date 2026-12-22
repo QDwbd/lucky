@@ -13,7 +13,6 @@ import { ListItem, ListItemButton, Tooltip } from "@mui/material";
 import { useMatch, useResolvedPath } from "react-router-dom";
 import type { ReactNode } from "react";
 
-// map route path -> icon
 const routeIcons: Record<string, ReactNode> = {
   "/proxies": <PublicRounded />,
   "/profiles": <CloudDownloadRounded />,
@@ -34,10 +33,7 @@ export const LayoutItem = (props: LinkProps<Path, Params>) => {
   return (
     <ListItem className="nav-item" sx={{ width: "auto", py: 0 }}>
       <Tooltip title={children} placement="bottom" arrow>
-        <ListItemButton
-          selected={!!match}
-          onClick={() => navigate(to)}
-        >
+        <ListItemButton selected={!!match} onClick={() => navigate(to)}>
           <span className="nav-item__icon">{routeIcons[to]}</span>
           <span className="nav-item__label">{children}</span>
         </ListItemButton>

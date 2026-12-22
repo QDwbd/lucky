@@ -65,8 +65,8 @@ macro_rules! draft_define {
 }
 
 impl Draft<IVerge> {
-    /// 窗口状态同时写进 data 和 draft，保存时只保存 data，
-    /// 免得 patch 进行中关窗把没确认的修改一起落盘
+
+
     pub fn set_window_size_state(&self, state: Option<WindowState>) -> IVerge {
         let mut inner = self.inner.lock();
         inner.0.window_size_state = state.clone();

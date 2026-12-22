@@ -14,7 +14,7 @@ i18n.use(initReactI18next).init({
   resources,
   lng: "en",
   fallbackLng: "en",
-  // all keys are flat (e.g. "theme.light"), never nested paths
+
   keySeparator: false,
   interpolation: {
     escapeValue: false,

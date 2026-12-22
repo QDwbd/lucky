@@ -7,7 +7,7 @@ macro_rules! revise {
     };
 }
 
-// if key not exists then append value
+
 macro_rules! append {
     ($map: expr, $key: expr, $val: expr) => {
         let ret_key = Value::String($key.into());
@@ -54,7 +54,7 @@ fn use_dns_for_tun(mut config: Mapping) -> Mapping {
         val.as_mapping().cloned().unwrap_or(Mapping::new())
     });
 
-    // 开启tun将同时开启dns
+
     revise!(dns_val, "enable", true);
 
     append!(dns_val, "enhanced-mode", "fake-ip");

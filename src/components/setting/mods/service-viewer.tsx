@@ -28,14 +28,14 @@ export const ServiceViewer = forwardRef<DialogRef, Props>((props, ref) => {
     {
       revalidateIfStale: false,
       shouldRetryOnError: false,
-      focusThrottleInterval: 36e5, // 1 hour
+      focusThrottleInterval: 36e5,
     },
   );
 
   useImperativeHandle(ref, () => ({
     open: () => {
       setOpen(true);
-      // status is cached with revalidateIfStale off, refresh on open
+
       mutateCheck();
     },
   }));
@@ -87,7 +87,6 @@ export const ServiceViewer = forwardRef<DialogRef, Props>((props, ref) => {
     }
   });
 
-  // fix unhandled error of the service mode
   const onDisable = useLockFn(async () => {
     try {
       await patchVergeConfig({ enable_service_mode: false });
@@ -116,8 +115,8 @@ export const ServiceViewer = forwardRef<DialogRef, Props>((props, ref) => {
 
       {(state === "unknown" || state === "uninstall") && (
         <Typography>
-          Information: Please make sure that the lucky Service is
-          installed and enabled
+          Information: Please make sure that the lucky Service is installed and
+          enabled
         </Typography>
       )}
 

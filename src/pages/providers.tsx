@@ -82,62 +82,59 @@ export default function ProvidersPage() {
           marginTop: 2,
         }}
       >
-        {
-          /* 这里需要抽象个状态机组件出来 */
-          rulesProvidersLoading || rulesProvidersError ? (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              sx={{
-                height: 200,
-              }}
-            >
-              {rulesProvidersLoading ? (
-                <CircularProgress />
-              ) : (
-                <Stack spacing={3} alignItems="center">
-                  <h3
-                    style={{
-                      textAlign: "center",
-                    }}
-                  >
-                    {t("Error")}
-                  </h3>
-                  <ErrorIcon
-                    color="error"
-                    sx={{
-                      fontSize: "4em",
-                    }}
-                  />
-                  <Button
-                    variant="outlined"
-                    onClick={() => mutateRulesProviders()}
-                  >
-                    {t("Retry")}
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          ) : (
-            <Grid
-              container
-              spacing={2}
-              style={{
-                marginTop: "0.8em",
-              }}
-            >
-              {rulesProviders!.map((provider) => (
-                <Grid xs={12} md={6} xl={4} key={provider.name}>
-                  <RulesProvider
-                    provider={provider}
-                    onRulesProviderUpdated={onRulesProviderUpdated}
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          )
-        }
+        {rulesProvidersLoading || rulesProvidersError ? (
+          <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            sx={{
+              height: 200,
+            }}
+          >
+            {rulesProvidersLoading ? (
+              <CircularProgress />
+            ) : (
+              <Stack spacing={3} alignItems="center">
+                <h3
+                  style={{
+                    textAlign: "center",
+                  }}
+                >
+                  {t("Error")}
+                </h3>
+                <ErrorIcon
+                  color="error"
+                  sx={{
+                    fontSize: "4em",
+                  }}
+                />
+                <Button
+                  variant="outlined"
+                  onClick={() => mutateRulesProviders()}
+                >
+                  {t("Retry")}
+                </Button>
+              </Stack>
+            )}
+          </Box>
+        ) : (
+          <Grid
+            container
+            spacing={2}
+            style={{
+              marginTop: "0.8em",
+            }}
+          >
+            {rulesProviders!.map((provider) => (
+              <Grid xs={12} md={6} xl={4} key={provider.name}>
+                <RulesProvider
+                  provider={provider}
+                  onRulesProviderUpdated={onRulesProviderUpdated}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        )}
       </Stack>
     </BasePage>
   );

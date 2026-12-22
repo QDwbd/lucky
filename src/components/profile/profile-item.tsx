@@ -52,10 +52,8 @@ export const ProfileItem = (props: Props) => {
 
   const { uid, name = "Profile", extra, updated = 0 } = itemData;
 
-  // local file mode
-  // remote file mode
   const hasUrl = !!itemData.url;
-  const hasExtra = !!extra; // only subscription url has extra info
+  const hasExtra = !!extra;
 
   const { upload = 0, download = 0, total = 0 } = extra ?? {};
   const from = parseUrl(itemData.url);
@@ -67,7 +65,6 @@ export const ProfileItem = (props: Props) => {
 
   const loading = loadingCache[itemData.uid] ?? false;
 
-  // interval update fromNow field
   const [, setRefresh] = useState({});
   useEffect(() => {
     if (!hasUrl) return;
@@ -77,7 +74,7 @@ export const ProfileItem = (props: Props) => {
     const handler = () => {
       const now = Date.now();
       const lastUpdate = updated * 1000;
-      // 大于一天的不管
+
       if (now - lastUpdate >= 24 * 36e5) return;
 
       const wait = now - lastUpdate >= 36e5 ? 30e5 : 5e4;
@@ -125,9 +122,6 @@ export const ProfileItem = (props: Props) => {
     }
   });
 
-  /// 0 不使用任何代理
-  /// 1 使用配置好的代理
-  /// 2 至少使用一个代理，根据配置，如果没配置，默认使用系统代理
   const onUpdate = useLockFn(async (type: 0 | 1 | 2) => {
     setAnchorEl(null);
     setLoadingCache((cache) => ({ ...cache, [itemData.uid]: true }));
@@ -138,7 +132,6 @@ export const ProfileItem = (props: Props) => {
       option.with_proxy = false;
       option.self_proxy = false;
     } else if (type === 1) {
-      // nothing
     } else if (type === 2) {
       if (itemData.option?.self_proxy) {
         option.with_proxy = false;
@@ -273,7 +266,7 @@ export const ProfileItem = (props: Props) => {
             </Typography>
           </Box>
 
-          {/* only if has url can it be updated */}
+          {}
           {hasUrl && (
             <IconButton
               sx={{
@@ -296,7 +289,7 @@ export const ProfileItem = (props: Props) => {
           )}
         </Box>
 
-        {/* the second line show url's info or description */}
+        {}
         <Box sx={boxStyle}>
           {hasUrl ? (
             <>
@@ -321,7 +314,7 @@ export const ProfileItem = (props: Props) => {
           )}
         </Box>
 
-        {/* the third line show extra info or last updated time */}
+        {}
         {hasExtra ? (
           <Box sx={{ ...boxStyle, fontSize: 14 }}>
             <span title="Used / Total">

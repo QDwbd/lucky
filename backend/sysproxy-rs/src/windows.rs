@@ -31,7 +31,7 @@ pub enum SystemCallFailed {
 
 const SUB_KEY: &str = "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
 
-/// unset proxy，原来有 PAC 的话把 PAC 恢复回去
+
 fn unset_proxy(auto_config_url: Option<&str>) -> Result<()> {
     let pac = auto_config_url.filter(|url| !url.is_empty());
     let mut p_opts = ManuallyDrop::new(Vec::<INTERNET_PER_CONN_OPTIONW>::with_capacity(2));
@@ -75,7 +75,7 @@ fn unset_proxy(auto_config_url: Option<&str>) -> Result<()> {
     res
 }
 
-/// set global proxy
+
 fn set_global_proxy(server: String, bypass: String) -> Result<()> {
     let mut p_opts = ManuallyDrop::new(Vec::<INTERNET_PER_CONN_OPTIONW>::with_capacity(3));
     p_opts.push(INTERNET_PER_CONN_OPTIONW {
@@ -134,7 +134,7 @@ fn apply(options: &INTERNET_PER_CONN_OPTION_LISTW) -> Result<()> {
         ret = RasEnumEntriesW(None, None, None, &mut dw_cb, &mut dw_entries);
     }
     if ret == ERROR_BUFFER_TOO_SMALL {
-        // dw_cb 是字节数，要换算成条目个数
+
         let count = ((dw_cb as usize) + size_of::<RASENTRYNAMEW>() - 1)
             / size_of::<RASENTRYNAMEW>();
         let count = count.max(1);
@@ -157,7 +157,7 @@ fn apply(options: &INTERNET_PER_CONN_OPTION_LISTW) -> Result<()> {
         match ret {
             0 => {
                 apply_connect(options, PWSTR::null())?;
-                // 只遍历实际返回的条目，某个拨号条目失败别影响整体
+
                 for entry in entries.iter().take(dw_entries as usize) {
                     let _ = apply_connect(
                         options,
@@ -173,7 +173,7 @@ fn apply(options: &INTERNET_PER_CONN_OPTION_LISTW) -> Result<()> {
         return Err(SystemCallFailed::Raw("acquire buffer size".into()).into());
     }
 
-    // No ras entry, set default only.
+
     match apply_connect(options, PWSTR::null()) {
         Ok(_) => Ok(()),
         Err(e) => Err(e.into()),
@@ -187,7 +187,7 @@ fn apply_connect(
     let opts = &mut options.clone();
     opts.pszConnection = conn;
     unsafe {
-        // setting options
+
         let opts = opts as *const INTERNET_PER_CONN_OPTION_LISTW as *const c_void;
         InternetSetOptionW(
             None,
@@ -195,19 +195,15 @@ fn apply_connect(
             Some(opts),
             size_of::<INTERNET_PER_CONN_OPTION_LISTW>() as u32,
         )?;
-        // propagating changes
+
         InternetSetOptionW(None, INTERNET_OPTION_PROXY_SETTINGS_CHANGED, None, 0)?;
-        // refreshing
+
         InternetSetOptionW(None, INTERNET_OPTION_REFRESH, None, 0)?;
     }
     Ok(())
 }
 
-/// translate_passby is intended to translate common input used by sysproxy to windows supported format
-/// exmaple input:
-/// <local>,127.0.0.1/8
-/// will be translated to:
-/// <local>; 127.*
+
 fn translate_passby(input: String) -> Result<String> {
     if input.is_empty() {
         return Ok("<local>".to_string());
@@ -216,12 +212,12 @@ fn translate_passby(input: String) -> Result<String> {
     let list = input.split([',', ';']).collect::<Vec<&str>>();
     'item: for item in list.iter() {
         let item = item.trim();
-        // TODO: process ipv6 cidr, but it requires ipv6 local proxy was widely used.
+
         if !validate_cidr(item) {
             buff.push(item.to_string());
             continue;
         }
-        // manual analysis the ip range
+
         let ip = IpRange::new(item, "").or(Err(Error::ParseStr(item.to_string())))?;
         let (start, end) = ip
             .get_range()
@@ -246,9 +242,8 @@ fn translate_passby(input: String) -> Result<String> {
                 buff.push(builder);
                 continue 'item;
             }
-            // Note that this logic is only for ipv4, and not support ipv6.
-            // if start pointer is not 0, or end pointer is not 255, it means the range is not a full range.
-            // So we should iterate the range and push all the ip into the buffer.
+
+
             let start_num = start[i].parse::<u16>().unwrap_or(0);
             let end_num = end[i].parse::<u16>().unwrap_or(255);
             for j in start_num..=end_num {
@@ -262,18 +257,18 @@ fn translate_passby(input: String) -> Result<String> {
             }
             continue 'item;
         }
-        buff.push(builder.to_string()); // It must be a cidr with no range, so push it directly.
+        buff.push(builder.to_string());
     }
     Ok(buff.join(";"))
 }
 
-/// ProxyServer 可能是 "host:port"、"http=host:port;https=host:port" 等格式
+
 fn parse_proxy_server(server: &str) -> Result<(String, u16)> {
     let server = server.trim();
     if server.is_empty() {
         return Ok(("".into(), 0));
     }
-    // 分协议格式取 http 那段，没有就取第一段
+
     let mut part = server.split(';').next().unwrap_or_default().trim();
     for segment in server.split(';') {
         let segment = segment.trim();
@@ -303,7 +298,7 @@ fn parse_proxy_server(server: &str) -> Result<(String, u16)> {
     Ok((host.to_string(), port))
 }
 
-/// get_system_proxy_with_registry is intended to get system proxy from registry.
+
 fn get_system_proxy_with_registry() -> Result<Sysproxy> {
     let hkcu = RegKey::predef(enums::HKEY_CURRENT_USER);
     let cur_var = hkcu.open_subkey_with_flags(SUB_KEY, enums::KEY_READ)?;
@@ -330,7 +325,7 @@ fn get_system_proxy_with_registry() -> Result<Sysproxy> {
 }
 
 impl Sysproxy {
-    // TODO: try to translate ip range to cidr
+
     pub fn get_system_proxy() -> Result<Sysproxy> {
         get_system_proxy_with_registry()
     }

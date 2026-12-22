@@ -24,7 +24,6 @@ export const useProfiles = () => {
     }
   };
 
-  // 根据selected的节点选择
   const activateSelected = async () => {
     const proxiesData = await getProxies();
     const profileData = await getProfiles();
@@ -37,7 +36,6 @@ export const useProfiles = () => {
 
     if (!current) return;
 
-    // init selected array
     const { selected = [] } = current;
     const selectedMap = Object.fromEntries(
       selected.map((each) => [each.name!, each.now!]),
@@ -48,20 +46,16 @@ export const useProfiles = () => {
     const tasks: { name: string; now: string }[] = [];
 
     [global, ...groups].forEach(({ type, name, now, all }) => {
-      // manual switching (and the tray) also allow Fallback groups,
-      // so their saved selection must not be pruned here
       if (!now || (type !== "Selector" && type !== "Fallback")) return;
 
       const selectedNow = selectedMap[name];
-      // saved node no longer exists in this group: keep the current one
+
       const exists =
         selectedNow == null ||
         !all?.length ||
         all.some((p) => p.name === selectedNow);
       newSelected.push({ name, now: exists ? (selectedNow ?? now) : now });
 
-      // only switch to a node the group actually lists; with an empty
-      // `all` the saved selection is kept above but switching would fail
       if (
         selectedNow != null &&
         selectedNow !== now &&
@@ -77,14 +71,10 @@ export const useProfiles = () => {
         )
       : [];
 
-    // refresh first: a patch failure below must not leave the proxy
-    // list showing the pre-switch state
     if (tasks.length) {
       await mutate("getProxies", getProxies());
     }
 
-    // save the pruned selection even if no switch was needed;
-    // an empty list means proxies are not ready, keep the saved one
     if (
       newSelected.length &&
       JSON.stringify(newSelected) !== JSON.stringify(selected)

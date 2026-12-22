@@ -14,7 +14,6 @@
   background: transparent;
   color: var(--text-primary);
 
-  /* global custom background image layer */
   &__bg {
     position: absolute;
     inset: 0;
@@ -30,7 +29,6 @@
     display: none;
   }
 
-  /* unified top bar (sidebar + content are merged) */
   &__bar {
     position: relative;
     z-index: 4;
@@ -40,7 +38,7 @@
     gap: 8px;
     width: 100%;
     height: 60px;
-    /* never let the top bar be squeezed by tall page content */
+
     flex: 0 0 auto;
     padding: 0 8px 0 16px;
     margin: 0;
@@ -49,7 +47,6 @@
     overflow: hidden;
   }
 
-  /* main content panel */
   &__main {
     position: relative;
     z-index: 2;
@@ -60,7 +57,7 @@
     width: 100%;
     min-height: 0;
     margin: 0;
-    /* fully transparent so the page cards show the background image directly */
+
     background: transparent;
     overflow: hidden;
 
@@ -72,7 +69,6 @@
   }
 }
 
-/* brand / logo */
 .bar__brand {
   display: flex;
   align-items: center;
@@ -98,7 +94,6 @@
   }
 }
 
-/* nav menu */
 .bar__nav {
   display: flex;
   align-items: center;
@@ -140,8 +135,6 @@
         line-height: 1;
         white-space: nowrap;
         overflow: hidden;
-        /* no ellipsis: when the label cannot fit, it is hidden and the
-           nav switches to icons only (see .bar__nav.nav-crowded) */
       }
 
       &:hover {
@@ -159,12 +152,10 @@
   }
 }
 
-/* when the nav cannot fit every label, switch to icons only */
 .bar__nav.nav-crowded .nav-item__label {
   display: none;
 }
 
-/* right side of the top bar */
 .bar__right {
   display: flex;
   align-items: center;
@@ -180,7 +171,6 @@
   }
 }
 
-/* compact traffic widget */
 .traffic-pill {
   display: flex;
   align-items: center;
@@ -227,21 +217,18 @@
   }
 }
 
-/* give the nav more room on medium windows */
 @media (max-width: 1300px) {
   .traffic-pill .traffic__graph {
     display: none;
   }
 }
 
-/* hide the whole traffic pill on narrow windows */
 @media (max-width: 1100px) {
   .traffic-pill {
     display: none;
   }
 }
 
-/* shrink nav items on narrow windows so everything stays visible */
 @media (max-width: 900px) {
   .bar__nav .MuiListItemButton-root {
     gap: 4px;
@@ -257,7 +244,6 @@
   }
 }
 
-/* icons only on very narrow windows */
 @media (max-width: 680px) {
   .bar__nav .nav-item__label {
     display: none;

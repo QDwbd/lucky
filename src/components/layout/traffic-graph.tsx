@@ -19,9 +19,6 @@ export interface TrafficRef {
   toggleStyle: () => void;
 }
 
-/**
- * draw the traffic graph
- */
 export const TrafficGraph = forwardRef<TrafficRef>((_props, ref) => {
   const countRef = useRef(0);
   const styleRef = useRef(true);
@@ -81,7 +78,6 @@ export const TrafficGraph = forwardRef<TrafficRef>((_props, ref) => {
     const upLineColor = secondary.main || "#9c27b0";
     const downLineColor = primary.main || "#5b5c9d";
 
-    // keep the canvas bitmap size synced with its element size
     const syncSize = () => {
       const width = canvas.clientWidth || canvas.width;
       const height = canvas.clientHeight || canvas.height;
@@ -92,7 +88,6 @@ export const TrafficGraph = forwardRef<TrafficRef>((_props, ref) => {
       return { width, height };
     };
 
-    // (re)start the drawing loop, recomputing the geometry each time
     const start = () => {
       cancelAnimationFrame(raf);
 
@@ -167,7 +162,6 @@ export const TrafficGraph = forwardRef<TrafficRef>((_props, ref) => {
 
         context.clearRect(0, 0, width, height);
 
-        // Reference lines
         context.beginPath();
         context.globalAlpha = refLineAlpha;
         context.lineWidth = refLineWidth;
@@ -203,7 +197,6 @@ export const TrafficGraph = forwardRef<TrafficRef>((_props, ref) => {
 
     start();
 
-    // redraw the graph when its container is resized
     const resizeObserver = new ResizeObserver(start);
     resizeObserver.observe(canvas);
 

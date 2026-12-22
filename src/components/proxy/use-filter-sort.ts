@@ -1,6 +1,5 @@
 import delayManager from "@/services/delay";
 
-// default | delay | alphabet
 export type ProxySortType = 0 | 1 | 2;
 
 export function filterSort(
@@ -14,16 +13,9 @@ export function filterSort(
   return sp;
 }
 
-/**
- * 可以通过延迟数/节点类型 过滤
- */
 const regex1 = /delay([=<>])(\d+|timeout|error)/i;
 const regex2 = /type=(.*)/i;
 
-/**
- * filter the proxy
- * according to the regular conditions
- */
 function filterProxies(
   proxies: IProxyItem[],
   groupName: string,
@@ -61,9 +53,6 @@ function filterProxies(
   return proxies.filter((p) => p.name.includes(filterText.trim()));
 }
 
-/**
- * sort the proxy
- */
 function sortProxies(
   proxies: IProxyItem[],
   groupName: string,

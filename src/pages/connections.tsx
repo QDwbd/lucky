@@ -208,7 +208,6 @@ export default function ConnectionsPage() {
       <Paper
         sx={{
           height: "calc(100% - 56px - 16px)",
-          // 下面这句如果你表格内部有背景色，需要同时调整表格组件的背景为透明
         }}
       >
         <Box
@@ -264,7 +263,7 @@ export default function ConnectionsPage() {
               connections={filterConn}
               onShowDetail={(detail) => detailRef.current?.open(detail)}
               sx={{
-                backgroundColor: "transparent", // 这里传给 ConnectionTable，确保表格背景透明
+                backgroundColor: "transparent",
                 boxShadow: "none",
               }}
             />

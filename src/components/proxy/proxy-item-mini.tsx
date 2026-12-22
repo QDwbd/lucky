@@ -13,12 +13,9 @@ interface Props {
   onClick?: (name: string) => void;
 }
 
-// 多列布局
 export const ProxyItemMini = (props: Props) => {
   const { groupName, proxy, selected, showType = true, onClick } = props;
 
-  // -1/<=0 为 不显示
-  // -2 为 loading
   const [delay, setDelay] = useState(-1);
 
   useEffect(() => {
@@ -52,8 +49,8 @@ export const ProxyItemMini = (props: Props) => {
           pr: 1,
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "transparent", // 完全透明背景
-          boxShadow: "none", // 去除阴影
+          backgroundColor: "transparent",
+          boxShadow: "none",
         },
         ({ palette: { mode, primary } }) => {
           const bgcolor =
@@ -68,8 +65,8 @@ export const ProxyItemMini = (props: Props) => {
             "&:hover .the-delay": { display: showDelay ? "block" : "none" },
             "&:hover .the-icon": { display: "none" },
             "&.Mui-selected": {
-              bgcolor, // 选中时透明高亮背景
-              boxShadow: `0 0 0 1px ${bgcolor}`, // 选中时有边框色彩，透明效果
+              bgcolor,
+              boxShadow: `0 0 0 1px ${bgcolor}`,
             },
             "&.Mui-selected .MuiListItemText-secondary": { color },
             "&:hover": {
@@ -125,9 +122,9 @@ export const ProxyItemMini = (props: Props) => {
               onDelay();
             }}
             sx={({ palette }) => ({
-              display: "none", // hover才显示
+              display: "none",
               ":hover": { bgcolor: alpha(palette.primary.main, 0.15) },
-              backgroundColor: "transparent", // 透明背景
+              backgroundColor: "transparent",
             })}
           >
             Check
@@ -170,7 +167,7 @@ const Widget = styled(Box)(({ theme: { typography } }) => ({
   fontSize: 14,
   fontFamily: typography.fontFamily,
   borderRadius: "4px",
-  backgroundColor: "transparent", // 透明背景
+  backgroundColor: "transparent",
   userSelect: "none",
 }));
 
@@ -185,5 +182,5 @@ const TypeBox = styled(Box)(({ theme: { palette, typography } }) => ({
   marginRight: "4px",
   padding: "0 2px",
   lineHeight: 1.25,
-  backgroundColor: "transparent", // 透明背景
+  backgroundColor: "transparent",
 }));

@@ -64,7 +64,7 @@ impl Handle {
         Ok(())
     }
 
-    /// update the system tray state
+
     pub fn update_systray_part() -> Result<()> {
         let app_handle = Self::global().app_handle.lock();
         if app_handle.is_none() {

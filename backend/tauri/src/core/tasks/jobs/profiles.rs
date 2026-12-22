@@ -14,7 +14,7 @@ use std::{
     time::Duration,
 };
 
-const INITIAL_TASK_ID: TaskID = 10000000; // 留一个初始的 TaskID，避免和其他任务的 ID 冲突
+const INITIAL_TASK_ID: TaskID = 10000000;
 
 type Minutes = u64;
 type ProfileUID = String;
@@ -57,7 +57,7 @@ impl ProfilesJobGuard {
         })
     }
 
-    /// restore timer
+
     pub fn init(&mut self) -> Result<()> {
         self.refresh();
 
@@ -69,7 +69,7 @@ impl ProfilesJobGuard {
             items
                 .iter()
                 .filter_map(|item| {
-                    // mins to seconds
+
                     let interval = (item.option.as_ref()?.update_interval?)
                     .checked_mul(60)
                     .map(|secs| secs as i64)?;
@@ -93,12 +93,12 @@ impl ProfilesJobGuard {
         Ok(())
     }
 
-    /// Correctly update all cron tasks
+
     pub fn refresh(&mut self) {
         let diff_map = self.diff();
         for (uid, diff) in diff_map.into_iter() {
-            // 只有真的成功了才改 task_map，失败就保持原样，下次 refresh 会重试
-            // （remove 报 NotFound 说明任务本来就没了，按成功算）
+
+
             match diff {
                 ProfileTaskOp::Add(task_id, interval) => {
                     let task = new_task(task_id, &uid, interval);
@@ -138,7 +138,7 @@ impl ProfilesJobGuard {
                             }
                             Err(err) => {
                                 log::error!(target: "app", "add profile task failed: {err}");
-                                // 旧任务已删、新任务没建成，清掉记录下次按 Add 重试
+
                                 self.task_map.remove(&uid);
                             }
                         }
@@ -147,7 +147,7 @@ impl ProfilesJobGuard {
             }
         }
     }
-    /// generate the diff map for refresh
+
     fn diff(&self) -> HashMap<ProfileUID, ProfileTaskOp> {
         let mut diff_map = HashMap::new();
 
@@ -176,7 +176,7 @@ impl ProfilesJobGuard {
     }
 }
 
-/// generate a uid -> update_interval map
+
 fn gen_map() -> HashMap<ProfileUID, Minutes> {
     let mut new_map = HashMap::new();
 
@@ -184,7 +184,7 @@ fn gen_map() -> HashMap<ProfileUID, Minutes> {
         for item in items.iter() {
             if item.option.is_some() {
                 let option = item.option.as_ref().unwrap();
-                // 间隔最多一年，免得异常值把定时器弄溢出
+
                 let interval = option.update_interval.unwrap_or(0).min(60 * 24 * 365);
 
                 if interval > 0 {
@@ -199,7 +199,6 @@ fn gen_map() -> HashMap<ProfileUID, Minutes> {
     new_map
 }
 
-/// get_task_id Get a u64 task id by profile uid
 
 fn get_task_id(uid: &str) -> TaskID {
     let mut hash = DefaultHasher::new();

@@ -51,7 +51,6 @@ export default function ProxyPage() {
         type: NotificationType.Error,
       });
     } finally {
-      // core may already have changed even if persisting failed
       mutateLucky();
     }
   });
@@ -65,14 +64,14 @@ export default function ProxyPage() {
   return (
     <BasePage
       full
-      contentStyle={{ height: "100%", backgroundColor: "transparent" }} // 设置主内容透明
+      contentStyle={{ height: "100%", backgroundColor: "transparent" }}
       title={t("Proxy Groups")}
       header={
         <Box
           display="flex"
           alignItems="center"
           gap={1}
-          sx={{ backgroundColor: "transparent" }} // 设置 header 透明
+          sx={{ backgroundColor: "transparent" }}
         >
           <ProviderButton />
 

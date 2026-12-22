@@ -23,12 +23,11 @@ export interface ManifestVersion {
   manifest_version: number;
   latest: { [K in SupportedCore]: string };
   arch_template: { [K in SupportedCore]: ArchMapping };
-  updated_at: string; // ISO 8601
+  updated_at: string;
 }
 
 const MANIFEST_VERSION = 1;
 
-// resolvers block
 type LatestVersionResolver = () => Promise<{
   name: string;
   version: string;
@@ -104,8 +103,7 @@ async function main() {
   }
 
   await fs.ensureDir(MANIFEST_DIR);
-  // If no changes, skip writing manifest. A missing or corrupt
-  // manifest counts as empty and gets rewritten below.
+
   let previousManifest: Record<string, unknown> = {};
   try {
     previousManifest = (await fs.readJSON(MANIFEST_VERSION_PATH)) || {};
@@ -120,8 +118,6 @@ async function main() {
   manifest.updated_at = new Date().toISOString();
   consola.success("Generated manifest");
 
-  // Write via a temp file so a crash cannot leave a half-written
-  // manifest behind.
   const tmpPath = `${MANIFEST_VERSION_PATH}.tmp`;
   await fs.writeJSON(tmpPath, manifest, { spaces: 2 });
   await fs.rename(tmpPath, MANIFEST_VERSION_PATH);

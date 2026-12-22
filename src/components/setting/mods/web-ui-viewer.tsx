@@ -9,7 +9,6 @@ import { forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WebUIItem } from "./web-ui-item";
 
-// 内核同源托管的面板（external-ui），http 本机地址浏览器不拦；https 外链面板连本机 http 会被拦
 const DEFAULT_WEB_UI =
   "http://127.0.0.1:%port/ui/#/setup?hostname=%host&port=%port&secret=%secret";
 
@@ -27,7 +26,7 @@ export const WebUIViewer = forwardRef<DialogRef>((_props, ref) => {
   }));
 
   const savedList = verge?.web_ui_list || [];
-  // 预置本地面板在最前，已有列表不覆盖；用户增删改时整表落盘
+
   const webUIList = savedList.includes(DEFAULT_WEB_UI)
     ? savedList
     : [DEFAULT_WEB_UI, ...savedList];
@@ -37,7 +36,7 @@ export const WebUIViewer = forwardRef<DialogRef>((_props, ref) => {
     try {
       await patchVerge({ web_ui_list: newList });
     } catch (err: any) {
-      mutateVerge(); // roll back to the saved list
+      mutateVerge();
       useNotification({
         title: t("Error"),
         body: err.message || err.toString(),

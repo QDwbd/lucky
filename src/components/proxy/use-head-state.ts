@@ -48,7 +48,6 @@ export function useHeadStateNew() {
         setState({});
       }
     } catch {
-      // no saved record for this profile: don't keep the previous one
       setState({});
     }
   }, [current]);
@@ -59,7 +58,6 @@ export function useHeadStateNew() {
         const state = old[groupName] || DEFAULT_STATE;
         const ret = { ...old, [groupName]: { ...state, ...obj } };
 
-        // 保存到存储中
         setTimeout(() => {
           try {
             const item = localStorage.getItem(HEAD_STATE_KEY);

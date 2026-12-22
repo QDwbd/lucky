@@ -16,9 +16,6 @@ const modeIconMap: Record<ThemeMode, ReactNode> = {
   system: <BrightnessAutoRounded />,
 };
 
-/**
- * quick theme mode switch in the top bar
- */
 export const ThemeToggle = () => {
   const { t } = useTranslation();
   const { setMode } = useCustomTheme();
