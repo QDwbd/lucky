@@ -6,7 +6,7 @@ import { useLockFn } from "ahooks";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 export const TasksViewer = forwardRef<DialogRef>(
-  function TasksViewer(props, ref) {
+  function TasksViewer(_props, ref) {
     const { t } = useTranslation();
     const { verge, patchVerge } = useVerge();
 

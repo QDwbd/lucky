@@ -33,7 +33,7 @@ const HOTKEY_FUNC = [
   "disable_tun_mode",
 ];
 
-export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
+export const HotkeyViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -79,7 +79,7 @@ export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
     });
     return [...new Set(dup)];
   };
-  const onBlur = (e: FocusEvent, func: string) => {
+  const onBlur = (_e: FocusEvent, _func: string) => {
     setDuplicateItems(findDuplicates(hotkeyMapRef.current || {}));
   };
 

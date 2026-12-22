@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { MuiColorInput } from "mui-color-input";
 import React from "react";
 
-export const ThemeViewer = forwardRef<DialogRef>((props, ref) => {
+export const ThemeViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);

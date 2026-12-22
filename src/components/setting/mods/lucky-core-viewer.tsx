@@ -40,7 +40,7 @@ const VALID_CORE: Core[] = [
   { name: "Mihomo Alpha", core: "mihomo-alpha" },
 ];
 
-export const LuckyCoreViewer = forwardRef<DialogRef>((props, ref) => {
+export const LuckyCoreViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const { verge } = useVerge();

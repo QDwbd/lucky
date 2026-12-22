@@ -17,7 +17,7 @@ import { useLockFn } from "ahooks";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
+export const SysproxyViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);

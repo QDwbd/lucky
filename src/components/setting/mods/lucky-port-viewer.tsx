@@ -7,7 +7,7 @@ import { useLockFn } from "ahooks";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export const LuckyPortViewer = forwardRef<DialogRef>((props, ref) => {
+export const LuckyPortViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const { luckyInfo, patchInfo } = useLuckyInfo();

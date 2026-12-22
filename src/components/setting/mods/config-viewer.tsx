@@ -15,7 +15,7 @@ import { useRecoilValue } from "recoil";
 
 import { monaco } from "@/services/monaco";
 
-export const ConfigViewer = forwardRef<DialogRef>((props, ref) => {
+export const ConfigViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 

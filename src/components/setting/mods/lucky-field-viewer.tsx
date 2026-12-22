@@ -16,7 +16,7 @@ import useSWR from "swr";
 const otherFields = [...OTHERS_FIELDS];
 const handleFields = [...HANDLE_FIELDS, ...DEFAULT_FIELDS];
 
-export const LuckyFieldViewer = forwardRef<DialogRef>((props, ref) => {
+export const LuckyFieldViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const { profiles = {}, patchProfiles } = useProfiles();

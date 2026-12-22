@@ -13,7 +13,7 @@ import { WebUIItem } from "./web-ui-item";
 const DEFAULT_WEB_UI =
   "http://127.0.0.1:%port/ui/#/setup?hostname=%host&port=%port&secret=%secret";
 
-export const WebUIViewer = forwardRef<DialogRef>((props, ref) => {
+export const WebUIViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
 
   const { luckyInfo } = useLuckyInfo();

@@ -9,7 +9,7 @@ import { GuardState } from "./guard-state";
 import { SettingItem } from "./setting-comp";
 import MDYSwitch from "@/components/common/mdy-switch";
 
-export const LayoutViewer = forwardRef<DialogRef>((props, ref) => {
+export const LayoutViewer = forwardRef<DialogRef>((_props, ref) => {
   const { t } = useTranslation();
   const { verge, patchVerge, mutateVerge } = useVerge();
 
