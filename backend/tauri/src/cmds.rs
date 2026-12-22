@@ -191,7 +191,7 @@ pub async fn patch_verge_config(payload: IVerge) -> CmdResult {
 }
 
 #[tauri::command]
-pub async fn change_lucky_core(lucky_core: Option<lucky::LuckyCore>) -> CmdResult {
+pub async fn change_lucky_core(lucky_core: Option<crate::config::lucky::LuckyCore>) -> CmdResult {
     wrap_err!(CoreManager::global().change_core(lucky_core).await)
 }
 
@@ -270,7 +270,7 @@ pub async fn fetch_latest_core_versions() -> CmdResult<ManifestVersionLatest> {
 }
 
 #[tauri::command]
-pub async fn get_core_version(core_type: lucky::LuckyCore) -> CmdResult<String> {
+pub async fn get_core_version(core_type: crate::config::lucky::LuckyCore) -> CmdResult<String> {
     match tokio::task::spawn_blocking(move || resolve::resolve_core_version(&core_type)).await {
         Ok(Ok(version)) => Ok(version),
         Ok(Err(err)) => Err(format!("{err}")),
@@ -353,7 +353,7 @@ pub async fn collect_logs() -> CmdResult {
 }
 
 #[tauri::command]
-pub async fn update_core(core_type: lucky::LuckyCore) -> CmdResult {
+pub async fn update_core(core_type: crate::config::lucky::LuckyCore) -> CmdResult {
     // 用写锁，免得两个更新并发互相覆盖
     wrap_err!(
         updater::Updater::global()
@@ -368,8 +368,8 @@ pub async fn update_core(core_type: lucky::LuckyCore) -> CmdResult {
 pub async fn lucky_api_get_proxy_delay(
     name: String,
     url: Option<String>,
-) -> CmdResult<lucky::api::DelayRes> {
-    match lucky::api::get_proxy_delay(name, url).await {
+) -> CmdResult<crate::core::lucky::api::DelayRes> {
+    match crate::core::lucky::api::get_proxy_delay(name, url).await {
         Ok(res) => Ok(res),
         Err(err) => Err(err.to_string()),
     }

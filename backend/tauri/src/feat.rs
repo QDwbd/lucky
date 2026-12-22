@@ -50,7 +50,7 @@ pub fn change_lucky_mode(mode: String) {
     tauri::async_runtime::spawn(async move {
         log::debug!(target: "app", "change lucky mode to {mode}");
 
-        match lucky::api::patch_configs(&mapping).await {
+        match crate::core::lucky::api::patch_configs(&mapping).await {
             Ok(_) => {
                 // 更新配置
                 Config::lucky().data().patch_config(mapping);
