@@ -92,7 +92,7 @@
       }
     },
     "security": {
-      "csp": "default-src 'self' tauri: asset: http://asset.localhost https://asset.localhost; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data: blob: asset: http://asset.localhost https://asset.localhost 'self'; font-src 'self' data: http: https:; connect-src 'self' http: https: ws: wss: tauri: asset: http://asset.localhost https://asset.localhost; worker-src 'self' blob:; media-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; object-src 'none'"
+      "csp": "default-src 'self' tauri: asset: http://asset.localhost https://asset.localhost; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data: blob: https: http: asset: http://asset.localhost https://asset.localhost 'self'; font-src 'self' data: http: https:; connect-src 'self' http: https: ws: wss: tauri: asset: http://asset.localhost https://asset.localhost; worker-src 'self' blob:; media-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost; object-src 'none'"
     }
   }
 }

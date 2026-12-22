@@ -112,6 +112,8 @@ export const ConnectionTable = (props: Props) => {
           border: "none",
           backgroundColor: "transparent",
           "--DataGrid-rowBorderColor": "transparent",
+          "--DataGrid-containerBackground": "transparent",
+          "--DataGrid-pinnedBackground": "transparent",
           "& .MuiDataGrid-main": {
             backgroundColor: "transparent",
           },
@@ -137,6 +139,21 @@ export const ConnectionTable = (props: Props) => {
             backgroundColor: "transparent",
           },
           "& .MuiDataGrid-footerContainer": {
+            backgroundColor: "transparent",
+          },
+          "& .MuiDataGrid-virtualScrollerContent": {
+            backgroundColor: "transparent",
+          },
+          "& .MuiDataGrid-virtualScrollerRenderZone": {
+            backgroundColor: "transparent",
+          },
+          "& .MuiDataGrid-topContainer": {
+            backgroundColor: "transparent",
+          },
+          "& .MuiDataGrid-bottomContainer": {
+            backgroundColor: "transparent",
+          },
+          "& .MuiDataGrid-overlay": {
             backgroundColor: "transparent",
           },
           "div:focus": {
