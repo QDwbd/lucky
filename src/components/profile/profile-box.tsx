@@ -34,7 +34,6 @@ export const ProfileBox = styled(Box)(({
     borderRadius: 24,
     border: `1px solid ${borderColor}`,
     boxShadow: "none",
-    backdropFilter: "blur(6px)",
     padding: "10px 14px",
     boxSizing: "border-box",
     backgroundColor,

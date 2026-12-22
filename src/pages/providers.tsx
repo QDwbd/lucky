@@ -17,7 +17,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";
 
-export function ProvidersContent() {
+export default function ProvidersPage() {
   const { t } = useTranslation();
   const {
     data: rulesProviders,
@@ -57,7 +57,7 @@ export function ProvidersContent() {
   };
 
   return (
-    <>
+    <BasePage title={t("Providers")}>
       <Box display="flex" justifyContent="space-between" alignItems="center">
         <Typography
           variant="h5"
@@ -139,15 +139,6 @@ export function ProvidersContent() {
           )
         }
       </Stack>
-    </>
-  );
-}
-
-export default function ProvidersPage() {
-  const { t } = useTranslation();
-  return (
-    <BasePage title={t("Providers")}>
-      <ProvidersContent />
     </BasePage>
   );
 }

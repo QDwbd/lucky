@@ -117,7 +117,7 @@ pub fn create_window(app_handle: &AppHandle) {
     let builder = tauri::window::WindowBuilder::new(
         app_handle,
         "main".to_string(),
-        tauri::WindowUrl::App("/home".into()),
+        tauri::WindowUrl::App("/proxies".into()),
     )
     .title("lucky")
     .icon(tauri::Icon::Raw(

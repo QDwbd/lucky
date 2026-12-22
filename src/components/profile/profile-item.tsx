@@ -254,7 +254,6 @@ export const ProfileItem = (props: Props) => {
               backgroundColor: "transparent",
               boxShadow: "none",
               border: "none",
-              backdropFilter: "none",
             }}
             {...attributes}
             {...listeners}

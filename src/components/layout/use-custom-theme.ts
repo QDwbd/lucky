@@ -72,7 +72,6 @@ export const useCustomTheme = () => {
       border: `1px solid ${glassBorder}`,
       borderRadius: 24,
       boxShadow: "none",
-      backdropFilter: "blur(6px)",
     };
 
     const components = {
@@ -90,7 +89,6 @@ export const useCustomTheme = () => {
             border: `1px solid ${glassBorder}`,
             borderRadius: 24,
             boxShadow: "0 18px 50px rgba(0, 0, 0, 0.24)",
-            backdropFilter: "blur(22px)",
           },
         },
       },
@@ -102,7 +100,6 @@ export const useCustomTheme = () => {
             border: `1px solid ${glassBorder}`,
             borderRadius: 16,
             boxShadow: "0 12px 32px rgba(0, 0, 0, 0.18)",
-            backdropFilter: "blur(22px)",
           },
         },
       },

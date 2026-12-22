@@ -87,7 +87,6 @@ export const ProxyRender = (props: RenderProps) => {
           backgroundColor: "transparent",
           boxShadow: "none",
           border: "none",
-          backdropFilter: "none",
           borderTopLeftRadius: "28px",
           borderTopRightRadius: "28px",
           borderBottomLeftRadius: "0",
@@ -122,7 +121,6 @@ export const ProxyRender = (props: RenderProps) => {
           backgroundColor: "transparent",
           boxShadow: "none",
           border: "none",
-          backdropFilter: "none",
           borderRadius: "0",
         }}
       >
@@ -165,7 +163,6 @@ export const ProxyRender = (props: RenderProps) => {
           backgroundColor: "transparent",
           boxShadow: "none",
           border: "none",
-          backdropFilter: "none",
           borderRadius: "0",
         }}
       >
@@ -203,7 +200,6 @@ export const ProxyRender = (props: RenderProps) => {
           backgroundColor: "transparent",
           boxShadow: "none",
           border: "none",
-          backdropFilter: "none",
           borderTopLeftRadius: "0",
           borderTopRightRadius: "0",
           borderBottomLeftRadius: "28px",

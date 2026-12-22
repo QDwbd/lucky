@@ -301,10 +301,6 @@ pub async fn patch_verge(patch: IVerge) -> Result<()> {
     let log_level = patch.app_log_level;
     let log_max_files = patch.max_log_files;
     let enable_tray_selector = patch.clash_tray_selector;
-    // 这三个改了要重新生成运行配置才生效
-    let refresh_core = patch.enable_auto_group.is_some()
-        || patch.enable_rules_import.is_some()
-        || patch.process_rules.is_some();
 
     let res = || async move {
         #[cfg(target_os = "windows")]
@@ -319,10 +315,6 @@ pub async fn patch_verge(patch: IVerge) -> Result<()> {
             } else if tun_mode.is_some() {
                 update_core_config().await?;
             }
-        }
-
-        if refresh_core {
-            update_core_config().await?;
         }
 
         if auto_launch.is_some() {

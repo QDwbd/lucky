@@ -1,7 +1,6 @@
 .layout.MuiPaper-root {
   border: none;
   border-radius: 0;
-  backdrop-filter: none;
 }
 
 .layout {
@@ -46,7 +45,6 @@
     padding: 0 8px 0 16px;
     margin: 0;
     background: transparent;
-    backdrop-filter: none;
     user-select: none;
     overflow: hidden;
   }
@@ -191,7 +189,6 @@
   background: var(--glass-card);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  backdrop-filter: blur(6px);
   cursor: pointer;
   transition: all 0.2s ease;
 
