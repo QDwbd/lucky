@@ -8,7 +8,7 @@ export const ProfileBox = styled(Box)(({
 
   // glass card like LuckyForAndroid; selected gets a purple border
   const backgroundColor =
-    mode === "light" ? "rgba(255, 255, 255, 0.6)" : "rgba(40, 40, 48, 0.5)";
+    mode === "light" ? "rgba(255, 255, 255, 0.2)" : "rgba(40, 40, 48, 0.15)";
   const borderColor = selected
     ? alpha(primary.main, 0.65)
     : mode === "light"
@@ -34,7 +34,7 @@ export const ProfileBox = styled(Box)(({
     borderRadius: 24,
     border: `1px solid ${borderColor}`,
     boxShadow: "none",
-    backdropFilter: "blur(20px)",
+    backdropFilter: "blur(6px)",
     padding: "10px 14px",
     boxSizing: "border-box",
     backgroundColor,

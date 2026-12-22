@@ -72,7 +72,7 @@ export const useCustomTheme = () => {
       border: `1px solid ${glassBorder}`,
       borderRadius: 24,
       boxShadow: "none",
-      backdropFilter: "blur(20px)",
+      backdropFilter: "blur(6px)",
     };
 
     const components = {
@@ -140,7 +140,7 @@ export const useCustomTheme = () => {
             primary: setting.primary_text || dt.primary_text,
             secondary: setting.secondary_text || dt.secondary_text,
           },
-          background: { default: background, paper: paperColor },
+          background: { default: background, paper: glassCard },
         },
         typography: {
           fontFamily: setting.font_family
@@ -162,7 +162,7 @@ export const useCustomTheme = () => {
           warning: { main: dt.warning_color },
           success: { main: dt.success_color },
           text: { primary: dt.primary_text, secondary: dt.secondary_text },
-          background: { default: background, paper: paperColor },
+          background: { default: background, paper: glassCard },
         },
         typography: { fontFamily: dt.font_family },
         components,
