@@ -267,7 +267,7 @@ pub async fn get_proxy_delay(name: String, test_url: Option<String>) -> Result<D
     let (url, headers) = lucky_client_info()?;
     let name = encode_path_segment(&name);
     let url = format!("{url}/proxies/{name}/delay");
-    let default_url = "http://www.gstatic.com/generate_204";
+    let default_url = "https://www.gstatic.com/generate_204";
     let test_url = test_url
         .map(|s| if s.is_empty() { default_url.into() } else { s })
         .unwrap_or(default_url.into());
