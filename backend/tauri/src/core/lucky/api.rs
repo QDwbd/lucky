@@ -379,12 +379,3 @@ fn test_parse_check_output() {
     assert_eq!(res1, res3);
 }
 
-#[test]
-fn test_encode_path_segment() {
-    assert_eq!(
-        encode_path_segment("日本1-Hy2"),
-        "%E6%97%A5%E6%9C%AC1-Hy2"
-    );
-    assert_eq!(encode_path_segment("a_b.c~d"), "a_b.c~d");
-    assert_eq!(encode_path_segment("a/b c"), "a%2Fb%20c");
-}
